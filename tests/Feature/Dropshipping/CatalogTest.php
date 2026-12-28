@@ -16,6 +16,7 @@ use App\Services\Dropshipping\Settings;
 use App\Services\Dropshipping\Suppliers\Suppliers;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 
 class CatalogTest extends AgentTestCase
 {
@@ -108,6 +109,26 @@ class CatalogTest extends AgentTestCase
         $this->work();
         $this->assertSame([SupplierImport::DONE, 120], [$import->refresh()->status, $import->imported]);
         $this->assertSame(120, SupplierProduct::count());
+    }
+
+    public function test_top_products_are_split_evenly_between_categories(): void
+    {
+        $sizes = ['K1' => 500, 'K2' => 10, 'K3' => 500];
+        $this->cjAnswers['/product/listV2'] = function ($r) use ($sizes) {
+            $first = ($r['page'] - 1) * $r['size'] + 1;
+            $numbers = $first > $sizes[$r['categoryId']] ? [] : range($first, min($sizes[$r['categoryId']], $first + $r['size'] - 1));
+
+            return ['totalRecords' => $sizes[$r['categoryId']], 'totalPages' => (int) ceil($sizes[$r['categoryId']] / $r['size']),
+                'content' => [['productList' => array_map(fn ($i) => ['id' => "$r[categoryId]-$i", 'listedNum' => 1000 - $i], $numbers)]]];
+        };
+
+        $import = app(Importer::class)->start($this->cj, ['categories' => array_keys($sizes), 'sort' => 'trending'], 40);
+        $this->work();
+
+        $this->assertSame([SupplierImport::DONE, 40], [$import->refresh()->status, $import->imported]);
+        $count = fn (string $category) => SupplierProduct::where('supplier_product_id', 'like', "$category-%")->count();
+        $this->assertSame([14, 10, 16], [$count('K1'), $count('K2'), $count('K3')]);
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'listV2') && (string) $r['orderBy'] === '1' && (string) $r['productFlag'] === '0');
     }
 
     public function test_one_bad_product_does_not_stop_the_import(): void

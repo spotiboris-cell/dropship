@@ -38,7 +38,7 @@ interface SupplierAdapter
     public function searchLimit(): int;
 
     /**
-     * @param  array{keyword?: ?string, category?: ?string, country?: ?string, cost_from?: ?float, cost_to?: ?float, min_stock?: ?int, newest?: bool}  $filter
+     * @param  array{keyword?: ?string, category?: ?string, country?: ?string, cost_from?: ?float, cost_to?: ?float, min_stock?: ?int, sort?: ?string}  $filter
      * @return array{items: array<int, array{id: string, sku: string, name: string, image: ?string, cost: ?float, stock: ?int, category: ?string}>, total: int, pages: int}
      */
     public function search(array $filter, int $page, int $size = 100): array;

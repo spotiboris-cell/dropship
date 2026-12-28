@@ -215,7 +215,7 @@ class Scheduler
 
         foreach (Supplier::where('is_active', true)->where('status', Supplier::CONNECTED)->get() as $supplier) {
             $allowed = $supplier->categories()->where('rule', SupplierCategory::ALLOWED)->pluck('external_id')->all();
-            $filters = (array) Settings::get('auto_import_filters') + ['newest' => true];
+            $filters = (array) Settings::get('auto_import_filters') + ['sort' => 'newest'];
             $filters['categories'] = ($filters['categories'] ?? []) ?: $allowed;
             $filters['countries'] = ($filters['countries'] ?? []) ?: (Settings::get('only_eu') ? array_values(array_intersect(Suppliers::for($supplier)->warehouses(), config('dropshipping.eu'))) : []);
             $filters += ['cost_from' => Settings::get('cost_from'), 'cost_to' => Settings::get('cost_to')];

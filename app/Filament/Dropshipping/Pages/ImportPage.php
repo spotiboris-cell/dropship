@@ -16,7 +16,6 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
@@ -50,7 +49,7 @@ class ImportPage extends Page
 
     public function mount(): void
     {
-        $this->form->fill(['wanted' => 500, 'countries' => [], 'categories' => [], 'supplier' => Supplier::orderBy('id')->value('id')]);
+        $this->form->fill(['wanted' => 200, 'sort' => 'popular', 'countries' => [], 'categories' => [], 'supplier' => Supplier::orderBy('id')->value('id')]);
     }
 
     public function form(Schema $schema): Schema
@@ -70,8 +69,8 @@ class ImportPage extends Page
                 TextInput::make('cost_from')->label('Nabavna cijena od')->numeric()->minValue(0)->suffix($currency),
                 TextInput::make('cost_to')->label('Nabavna cijena do')->numeric()->minValue(0)->suffix($currency),
                 TextInput::make('min_stock')->label('Najmanja zaliha')->integer()->minValue(0)->placeholder('npr. 20'),
-                TextInput::make('wanted')->label('Najviše novih proizvoda')->integer()->minValue(1)->maxValue(Importer::MAX)->required()->helperText('Do '.number_format(Importer::MAX, 0, ',', '.').'.'),
-                Toggle::make('newest')->label('Najnoviji prvo'),
+                TextInput::make('wanted')->label('Najviše novih proizvoda')->integer()->minValue(1)->maxValue(Importer::MAX)->required()->helperText('Do '.number_format(Importer::MAX, 0, ',', '.').'. Dijeli se ravnomjerno na izabrane kategorije i skladišta.'),
+                Select::make('sort')->label('Prvo uvezi')->options(Importer::SORTS)->required()->selectablePlaceholder(false)->helperText('CJ ne objavljuje broj prodaja, samo koliko je puta proizvod objavljen u trgovinama.'),
             ]),
         ]);
     }
@@ -158,7 +157,7 @@ class ImportPage extends Page
 
     private function filters(): array
     {
-        return array_intersect_key($this->data, array_flip(['keyword', 'categories', 'countries', 'cost_from', 'cost_to', 'min_stock', 'newest']));
+        return array_intersect_key($this->data, array_flip(['keyword', 'categories', 'countries', 'cost_from', 'cost_to', 'min_stock', 'sort']));
     }
 
     private function supplier(): Supplier
