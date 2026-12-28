@@ -4,7 +4,7 @@ use App\Services\Dropshipping\Suppliers\CjAdapter;
 
 /** Tehničke postavke agenta. Pravila cijena, automatizacije i granice mijenjaju se u administraciji. */
 return [
-    // Ključ dobavljača iz tabele suppliers => klasa koja s njim razgovara.
+    // Ključ dobavljača iz tablice suppliers => klasa koja s njim razgovara.
     'suppliers' => [
         'cj' => CjAdapter::class,
     ],

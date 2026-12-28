@@ -39,7 +39,7 @@
                 @if ($product->isAvailable())
                     <div x-data="{ quantity: 1 }" class="flex flex-wrap gap-2.5">
                         <div class="flex items-center rounded-full bg-tile"><button type="button" @click="quantity = Math.max(1, quantity - 1)" aria-label="Smanji količinu" class="h-15 w-13 cursor-pointer text-2xl">−</button><span x-text="quantity" aria-live="polite" class="min-w-6 text-center text-lg font-bold">1</span><button type="button" @click="quantity = Math.min({{ $product->stock }}, quantity + 1)" aria-label="Povećaj količinu" class="h-15 w-13 cursor-pointer text-2xl">+</button></div>
-                        <button type="button" @click="$store.cart.add({{ $product->id }}, quantity)" class="btn min-h-15 grow basis-55 bg-action text-lg">Dodaj u korpu</button>
+                        <button type="button" @click="$store.cart.add({{ $product->id }}, quantity)" class="btn min-h-15 grow basis-55 bg-action text-lg">Dodaj u košaricu</button>
                     </div>
                 @else
                     <a href="{{ \App\Support\Shop::phoneLink() }}" class="btn min-h-15 bg-ink text-lg"><x-sign name="phone" size="20" />Pitaj kada stiže</a>
@@ -50,7 +50,7 @@
         <section class="section">
             <h2 class="title">Karakteristike</h2>
             <dl class="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-                @foreach ([...$product->specs->sortBy('attribute.position')->map(fn ($s) => [$s->attribute->name, $s->display()]), ...($product->brand ? [['Marka', $product->brand->name]] : []), ['Garancija', $product->warranty_months === 12 ? '1 godina' : $product->warranty_months.' mj.'], ['Šifra', $product->sku]] as [$name, $value])
+                @foreach ([...$product->specs->sortBy('attribute.position')->map(fn ($s) => [$s->attribute->name, $s->display()]), ...($product->brand ? [['Marka', $product->brand->name]] : []), ['Jamstvo', $product->warranty_months === 12 ? '1 godina' : $product->warranty_months.' mj.'], ['Šifra', $product->sku]] as [$name, $value])
                     <div class="flex flex-col justify-between gap-6.5 rounded-[28px] bg-tile p-5.5"><dt class="text-muted">{{ $name }}</dt><dd class="text-[clamp(22px,2.6vw,36px)] font-bold leading-none tracking-tight">{{ $value }}</dd></div>
                 @endforeach
             </dl>

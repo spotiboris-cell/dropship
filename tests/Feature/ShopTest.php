@@ -31,7 +31,7 @@ class ShopTest extends TestCase
         $product = $this->product();
         $this->get('/')->assertSee('id="cekanje" class="loading"', false)->assertDontSee('data-on', false);
 
-        $this->postJson('/korpa', ['id' => $product->id, 'quantity' => 1])->assertOk();
+        $this->postJson('/kosarica', ['id' => $product->id, 'quantity' => 1])->assertOk();
         $this->get('/narudzba')->assertSee('data-loading="Šaljemo tvoju narudžbu"', false);
     }
 
@@ -60,7 +60,7 @@ class ShopTest extends TestCase
 
         $this->assertSame('skriven', $product->status->value);
         $this->get("/products/$product->slug")->assertNotFound();
-        $this->postJson('/korpa', ['id' => $product->id])->assertNotFound();
+        $this->postJson('/kosarica', ['id' => $product->id])->assertNotFound();
     }
 
     public function test_filters_and_bad_filter_values(): void

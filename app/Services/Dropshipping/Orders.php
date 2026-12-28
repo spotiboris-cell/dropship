@@ -32,7 +32,7 @@ use Illuminate\Validation\ValidationException;
  */
 class Orders
 {
-    /** Minuta do sljedećeg pokušaja. Poslije zadnjeg čeka administratora. */
+    /** Minuta do sljedećeg pokušaja. Nakon zadnjeg čeka administratora. */
     private const RETRY = [2, 10, 30, 120, 360];
 
     /** Zahtjev je krenuo, a potvrda nije stigla: narudžba kod dobavljača možda postoji. */
@@ -92,7 +92,7 @@ class Orders
         }
     }
 
-    /** Odobrenje administratora, i ponovni pokušaj poslije greške. */
+    /** Odobrenje administratora, i ponovni pokušaj nakon greške. */
     public function approve(DropshippingOrder $part, ?int $userId): void
     {
         $part->refresh();
@@ -116,7 +116,7 @@ class Orders
         SendOrder::dispatch($part->id);
     }
 
-    /** Probna narudžba kupcu ne šalje ništa. Poslije isključenja probnog načina ista se narudžba šalje stvarno. */
+    /** Probna narudžba kupcu ne šalje ništa. Nakon isključenja probnog načina ista se narudžba šalje stvarno. */
     public function sendForReal(DropshippingOrder $part, ?int $userId): void
     {
         if (! $part->supplierOrder?->is_sandbox || Settings::get('sandbox')) {

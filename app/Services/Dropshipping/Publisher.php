@@ -17,7 +17,7 @@ use Throwable;
 
 /**
  * Od proizvoda dobavljača pravi proizvode webshopa i održava ih.
- * Uz svaku varijantu pamti šta je zadnje upisao: ako u proizvodu stoji nešto drugo, to je ručna izmjena i ne dira se.
+ * Uz svaku varijantu pamti što je zadnje upisao: ako u proizvodu stoji nešto drugo, to je ručna izmjena i ne dira se.
  */
 class Publisher
 {

@@ -45,7 +45,7 @@
                 <article class="group relative flex min-h-150 md:min-h-135 flex-col justify-between overflow-hidden rounded-4xl bg-deal p-6 md:p-11">
                     @if ($main->imageUrl())<img src="{{ $main->imageUrl() }}" alt="" loading="lazy" class="absolute bottom-6 right-6 h-[52%] w-[calc(100%-3rem)] rounded-3xl bg-white object-contain p-4 max-md:bottom-48 max-md:h-52 md:bottom-11 md:right-11 md:h-[64%] md:w-[52%]">@endif
                     <h3 class="relative max-w-[14em] text-[clamp(28px,3.2vw,46px)] font-bold leading-none tracking-[-0.04em]"><a href="{{ $main->url() }}">{{ $main->name }}</a></h3>
-                    <div class="relative flex flex-col items-start gap-3.5"><div><s class="text-lg">{{ Text::km($main->price) }}</s><span class="block text-[clamp(38px,4.2vw,56px)] font-bold leading-none tracking-[-0.04em]">{{ Text::km($main->sale_price) }}</span></div><button type="button" @click="$store.cart.add({{ $main->id }})" class="btn bg-ink">Dodaj u korpu</button></div>
+                    <div class="relative flex flex-col items-start gap-3.5"><div><s class="text-lg">{{ Text::km($main->price) }}</s><span class="block text-[clamp(38px,4.2vw,56px)] font-bold leading-none tracking-[-0.04em]">{{ Text::km($main->sale_price) }}</span></div><button type="button" @click="$store.cart.add({{ $main->id }})" class="btn bg-ink">Dodaj u košaricu</button></div>
                 </article>
                 <div class="flex flex-col gap-4.5">
                     @foreach ($sale->skip(1) as $product)
@@ -64,7 +64,7 @@
         <div class="wrap flex flex-col gap-8 py-12 md:gap-15 md:py-22">
             <h2 class="title max-w-[14em]">{{ \App\Services\Payments::isCashOnly() ? 'Danas naručiš, platiš kad stigne' : 'Danas naručiš, brzo stiže' }}</h2>
             <ol class="grid gap-4.5 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ([['Do 13 sati', 'Narudžbe radnim danom šaljemo isti dan.'], [\App\Support\Shop::deliveryTime(), 'Kurir dolazi na adresu bilo gdje u '.\App\Support\Shop::countryName().'.'], \App\Services\Payments::isCashOnly() ? ['Pouzećem', 'Plaćaš kuriru. Kartica i registracija nisu potrebne.'] : ['Bez registracije', 'Plaćaš '.\App\Services\Payments::text().'.'], [\App\Models\Setting::get('return_days', '15').' dana', 'Možeš odustati od kupovine bez objašnjenja.']] as [$big, $small])
+                @foreach ([['Do 13 sati', 'Narudžbe radnim danom šaljemo isti dan.'], [\App\Support\Shop::deliveryTime(), 'Kurir dolazi na adresu bilo gdje u '.\App\Support\Shop::countryName().'.'], \App\Services\Payments::isCashOnly() ? ['Pouzećem', 'Plaćaš kuriru. Kartica i registracija nisu potrebne.'] : ['Bez registracije', 'Plaćaš '.\App\Services\Payments::text().'.'], [\App\Models\Setting::get('return_days', '14').' dana', 'Možeš odustati od kupnje bez objašnjenja.']] as [$big, $small])
                     <li class="flex flex-col gap-2.5 border-t-3 border-white pt-5"><span class="text-[clamp(26px,2.5vw,34px)] font-bold leading-[1.05] tracking-tight">{{ $big }}</span><span class="text-soft">{{ $small }}</span></li>
                 @endforeach
             </ol>

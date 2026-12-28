@@ -29,10 +29,10 @@ class DashboardTest extends TestCase
         $this->travelTo('2026-12-23 12:00:00');
     }
 
-    private function order(string $when, array $quantities, string $city = 'Banja Luka'): Order
+    private function order(string $when, array $quantities, string $city = 'Zagreb'): Order
     {
         $order = app(OrderService::class)->place([
-            'name' => 'Test Kupac', 'phone' => '065123456', 'email' => null, 'address' => 'Ulica 1', 'postal_code' => '78000', 'city' => $city, 'note' => null,
+            'name' => 'Test Kupac', 'phone' => '0912345678', 'email' => null, 'address' => 'Ulica 1', 'postal_code' => '10000', 'city' => $city, 'note' => null,
         ], $quantities, (string) Str::uuid());
         $order->forceFill(['created_at' => $when])->save();
 
@@ -44,7 +44,7 @@ class DashboardTest extends TestCase
         $a = $this->product(['price' => 50]);
         $b = $this->product(['price' => 20]);
         $this->order('2026-12-17 00:00:00', [$a->id => 1]);
-        $this->order('2026-12-23 11:59:00', [$a->id => 1, $b->id => 2], ' banja  luka');
+        $this->order('2026-12-23 11:59:00', [$a->id => 1, $b->id => 2], ' zagreb ');
         $this->order('2026-12-16 23:59:59', [$a->id => 1]);
         app(OrderService::class)->changeStatus($this->order('2026-12-20 10:00:00', [$b->id => 1]), OrderStatus::Cancelled);
 
@@ -52,7 +52,7 @@ class DashboardTest extends TestCase
 
         $this->assertSame(['revenue' => 140.0, 'orders' => 2, 'average' => 70.0, 'pieces' => 4], $report->totals());
         $this->assertEquals(['Laptop' => 140.0], $report->categories()->all());
-        $this->assertSame(['Banja Luka' => 2], $report->cities()->all());
+        $this->assertSame(['Zagreb' => 2], $report->cities()->all());
         $this->assertSame(1, $report->statuses()['Otkazana']);
         $this->assertEqualsCanonicalizing([$a->sku, $b->sku], $report->products()->pluck('sku')->all());
         $this->assertSame(1, (new SalesReport(Period::fromFilters(['period' => '7'])->previous()))->totals()['orders']);
@@ -85,7 +85,7 @@ class DashboardTest extends TestCase
 
         $this->get('/admin')->assertOk()->assertSee('Zadnjih 30 dana');
         Livewire::test(Dashboard::class)->fillForm(['period' => 'datumi'], 'filtersForm')->assertSee('Od')->assertHasNoErrors();
-        Livewire::test(SalesStats::class, ['pageFilters' => ['period' => 'danas']])->assertSee('50,00 KM')->assertDontSee('80,00 KM');
+        Livewire::test(SalesStats::class, ['pageFilters' => ['period' => 'danas']])->assertSee('50,00 €')->assertDontSee('80,00 €');
         Livewire::test(TopProducts::class, ['pageFilters' => ['period' => 'prosli']])->assertSee('Novembarska baterija')->assertDontSee('Danasnja baterija');
         foreach ([RevenueChart::class, OrdersChart::class] as $chart) {
             Livewire::test($chart, ['pageFilters' => ['period' => 'godina']])->assertOk();

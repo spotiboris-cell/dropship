@@ -46,7 +46,7 @@ class CheckoutController extends Controller
             'name.*' => 'Upiši ime i prezime.',
             'phone.*' => 'Upiši broj telefona, kurir te zove prije dostave.',
             'address.*' => 'Upiši ulicu i broj.',
-            'postal_code.*' => 'Poštanski broj ima 5 cifara.',
+            'postal_code.*' => 'Poštanski broj ima 5 znamenki.',
             'city.*' => 'Upiši mjesto.',
             'email.*' => 'E-mail adresa nije ispravna.',
             'note.*' => 'Napomena može imati najviše 500 znakova.',
@@ -65,7 +65,7 @@ class CheckoutController extends Controller
             if ($order->payment_method !== Payments::CARD) {
                 app(OrderMessages::class)->send($order);
             }
-            // Poslije odgovora kupcu, da ne čeka. Greška se samo zapiše.
+            // Nakon odgovora kupcu, da ne čeka. Greška se samo zapiše.
             defer(fn () => rescue(fn () => app(PushNotifier::class)->send()));
         }
 

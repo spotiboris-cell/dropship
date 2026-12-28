@@ -20,7 +20,7 @@ class PhoneApp extends Page
 
     protected static ?string $title = 'Aplikacija na telefonu';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Podešavanja';
+    protected static string|UnitEnum|null $navigationGroup = 'Postavke';
 
     protected static string|BackedEnum|null $navigationIcon = 'lucide-smartphone';
 
@@ -45,7 +45,7 @@ class PhoneApp extends Page
         }
 
         app(PushNotifier::class)->register(auth()->user(), $endpoint, (string) request()->userAgent());
-        Notification::make()->success()->title('Obavještenja su uključena na ovom uređaju.')->send();
+        Notification::make()->success()->title('Obavijesti su uključene na ovom uređaju.')->send();
     }
 
     public function test(): void
@@ -61,8 +61,8 @@ class PhoneApp extends Page
         }
 
         $sent > 0
-            ? Notification::make()->success()->title('Probno obavještenje je poslano.')->body('Trebalo bi stići za nekoliko sekundi, na svaki tvoj uređaj s liste.')->send()
-            : Notification::make()->danger()->persistent()->title('Obavještenje nije poslano')->body('Isključi i ponovo uključi obavještenja na uređaju. Ako ni tada ne radi, hosting možda ne dozvoljava slanje.')->send();
+            ? Notification::make()->success()->title('Probna obavijest je poslana.')->body('Trebala bi stići za nekoliko sekundi, na svaki tvoj uređaj s liste.')->send()
+            : Notification::make()->danger()->persistent()->title('Obavijest nije poslana')->body('Isključi i ponovno uključi obavijesti na uređaju. Ako ni tada ne radi, hosting možda ne dopušta slanje.')->send();
     }
 
     public function remove(int $id): void

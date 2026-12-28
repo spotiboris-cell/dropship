@@ -19,19 +19,22 @@ Ako se `README.md` sukobi, uzmi onaj iz osnove. Historija osnove mora ostati u t
 | Šta | Gdje |
 |---|---|
 | Naziv trgovine, početak šifre proizvoda | `APP_NAME` i `SKU_PREFIX` u `.env` |
-| Firma, adresa, telefon, e-mail, radno vrijeme, dostava, OLX trgovina | administracija, Postavke trgovine; nadzorna ploča podsjeća šta nedostaje |
+| Tvrtka, OIB, upis u registar, adresa, telefon, e-mail, radno vrijeme, dostava | administracija, Postavke trgovine; nadzorna ploča podsjeća šta nedostaje |
+| Valuta i država, početno EUR i HR | `SHOP_CURRENCY` i `SHOP_COUNTRY` u `.env`; pozivni broj, OLX i oznaka valute prate ove postavke, a pravne stranice i gradovi u statistici su samo za Hrvatsku |
 | Boja administracije (tamnija, jer je tekst na dugmadima bijel), početna zaliha i garancija | `config/shop.php` |
 | Boje i izgled trgovine | `resources/css/app.css`, `resources/views` osim mapa `filament` i `mail` |
 | Ikone | `public/favicon.svg`, `public/aplikacija` |
-| Pravila za uvoz s OLX-a | `config/olx.php` |
+| Pravila za uvoz s OLX-a (samo BiH) | `config/olx.php` |
 | Tekstovi stranica | `database/stranice` prije prvog postavljanja, poslije u administraciji pod Stranice |
 | Domena na hostingu | `hosting/public_html.htaccess` |
 
 Prije otvaranja provjeri s vlasnikom:
 
-- Cijena dostave (12 KM), rok dostave (24 do 48 sati), besplatna dostava (preko 150 KM), početna zaliha (5) i garancija (12 mjeseci) su samo početne vrijednosti.
+- Cijena dostave (6 €), rok dostave (24 do 48 sati), besplatna dostava (preko 75 €), početna zaliha (5) i jamstvo (12 mjeseci) su samo početne vrijednosti.
 - „Do 13 sati“ za slanje isti dan piše na početnoj i na stranici Dostava.
-- Pravne stranice su pisane za prodavca iz Republike Srpske. Za drugo sjedište i drugu vrstu robe tekst treba prilagoditi.
+- Pravne stranice su pisane za prodavatelja iz Hrvatske, prema propisima iz decembra 2026. Prije otvaranja ih treba pregledati pravnik.
+- Zakon o zaštiti potrošača (NN 59/2026, članak 81.a) traži i funkciju za jednostrani raskid na samoj stranici, s dugmetom za potvrdu i potvrdom kupcu. Osnova je još nema, ima samo obrazac.
+- Isti zakon (članak 19.) traži da se uz sniženu cijenu istakne najniža cijena u zadnjih 30 dana. Osnova je još ne bilježi, prikazuje samo prethodnu cijenu.
 
 Svaka trgovina dobija svoju bazu, svoj `APP_KEY` i svoje lozinke. Ništa od toga se ne kopira iz druge trgovine.
 
@@ -64,9 +67,9 @@ git merge osnova/main
 - Proizvodi, kategorije, marke, oznake, zalihe s historijom, akcije, uvoz i izvoz kroz Excel
 - Nadzorna ploča s grafovima i statistika posjeta bez kolačića (link na DB-IP na stranici Posjete mora ostati)
 - Stranice, baneri, preusmjerenja, korisnici s dvije uloge
-- Uvoz oglasa s OLX-a, s prijedlozima novih marki i kategorija; isključen je dok se ne upiše OLX trgovina
+- Uvoz oglasa s OLX-a, s prijedlozima novih marki i kategorija; samo za trgovine u BiH, isključen je dok se ne upiše OLX trgovina
 - Postavljanje i nadogradnja na hostingu bez SSH-a
 
 ## Šta osnova nema
 
-Varijante proizvoda (veličina, boja), kartično plaćanje, više jezika i druge valute.
+Varijante proizvoda (veličina, boja), kartično plaćanje, više jezika i više valuta u istoj trgovini.

@@ -4,7 +4,7 @@
 @if ($order->payment_method === 'racun' && $order->awaitsPayment())
 Šaljemo je čim uplata stigne na račun.
 
-Primalac: {{ \App\Models\Setting::get('bank_recipient') }}<br>
+Primatelj: {{ \App\Models\Setting::get('bank_recipient') }}<br>
 IBAN: {{ \App\Models\Setting::get('bank_iban') }}<br>
 Iznos: {{ \App\Support\Text::km($order->total) }}<br>
 Poziv na broj: {{ $order->number }}
@@ -20,11 +20,11 @@ Paket stiže za {{ \App\Support\Shop::deliveryTime() }} radnim danom. Plaćaš k
 
 Pitanja? Nazovi {{ \App\Support\Shop::phone() }} ili odgovori na ovu poruku.
 
-**Pravo na odustanak.** Od kupovine možeš odustati u roku od {{ \App\Models\Setting::get('return_days', '15') }} dana od preuzimanja paketa, bez objašnjenja. Pošalji pisanu obavijest na {{ \App\Support\Shop::email() }}. Plaćaš samo trošak vraćanja, a plaćeni iznos vraćamo najkasnije 14 dana od prijema obavijesti.
+**Pravo na jednostrani raskid.** Od kupnje možeš odustati u roku od {{ \App\Models\Setting::get('return_days', '14') }} dana od preuzimanja paketa, bez navođenja razloga. Pošalji jasnu izjavu na {{ \App\Support\Shop::email() }}. Plaćaš samo izravni trošak vraćanja, a plaćeni iznos vraćamo najkasnije 14 dana od primitka izjave.
 
 @foreach ($pages as $page)
 @if ($loop->first)
-Uz narudžbu važe ovi uslovi, sačuvaj ih uz poruku.
+Uz narudžbu vrijede ovi uvjeti, spremi ih uz poruku.
 
 @endif
 <h2>{{ $page->title }}</h2>

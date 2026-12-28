@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
-/** Između kopiranja novih fajlova i klika na „Završi nadogradnju“ tabela agenta još nema, a trgovina mora raditi. */
+/** Između kopiranja novih datoteka i klika na „Završi nadogradnju“ tablica agenta još nema, a trgovina mora raditi. */
 class Module
 {
     private const CACHE = 'dropshipping-spreman';
@@ -20,7 +20,7 @@ class Module
         }
 
         try {
-            // Pamti se samo potvrdan odgovor, pa se poslije nadogradnje ništa ne mora brisati.
+            // Pamti se samo potvrdan odgovor, pa se nakon nadogradnje ništa ne mora brisati.
             if (Cache::get(self::CACHE) || Schema::hasTable('dropshipping_audit_logs')) {
                 Cache::add(self::CACHE, true, 86400);
 
@@ -31,5 +31,12 @@ class Module
         }
 
         return false;
+    }
+
+    /** Nakon vraćanja migracije. */
+    public static function forget(): void
+    {
+        self::$isReady = null;
+        Cache::forget(self::CACHE);
     }
 }

@@ -43,7 +43,7 @@ abstract class SupplierJob implements ShouldQueue
 
     abstract protected function work(): void;
 
-    /** Šta uraditi kad posao konačno ne uspije. */
+    /** Što uraditi kad posao konačno ne uspije. */
     protected function giveUp(Throwable $e): void {}
 
     public function handle(): void

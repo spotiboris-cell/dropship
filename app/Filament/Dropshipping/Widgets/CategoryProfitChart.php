@@ -10,7 +10,7 @@ class CategoryProfitChart extends PeriodChart
 {
     protected ?string $heading = 'Zarada po kategorijama';
 
-    protected ?string $description = 'Procjena poslije PDV-a, nabave, dostave i naknade za plaćanje.';
+    protected ?string $description = 'Procjena nakon PDV-a, nabave, dostave i naknade za plaćanje.';
 
     protected bool $isMoney = true;
 

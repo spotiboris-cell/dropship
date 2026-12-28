@@ -86,7 +86,7 @@ class AutomationsPage extends Page
                 TextInput::make('min_rating')->label('Najmanja ocjena dobavljača')->numeric()->minValue(0)->maxValue(5)->helperText('CJ ocjenu ne šalje, pa za njega ne vrijedi.'),
                 Toggle::make('only_eu')->label('Samo EU skladišta')->inline(false),
             ]),
-            Section::make('Šta se uvozi automatski')->description('Kategorije biraš na ekranu Kategorije oznakom „Dozvoljena“ ili „Zabranjena“.')->icon('lucide-cloud-download')->schema([
+            Section::make('Što se uvozi automatski')->description('Kategorije biraš na ekranu Kategorije oznakom „Dozvoljena“ ili „Zabranjena“.')->icon('lucide-cloud-download')->schema([
                 TextInput::make('auto_import_filters.keyword')->label('Ključna riječ')->placeholder('Prazno uvozi iz svih dozvoljenih kategorija')->maxLength(200),
                 TextInput::make('auto_import_filters.min_stock')->label('Najmanja zaliha')->integer()->minValue(0),
             ])->columns(['default' => 1, 'sm' => 2]),

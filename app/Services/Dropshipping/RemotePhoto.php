@@ -28,7 +28,7 @@ class RemotePhoto
         [$content, $extension] = Photo::shrink($response->body());
         $path = 'proizvodi/'.Str::slug($name).'-'.Str::lower(Str::random(6)).".$extension";
 
-        return Storage::disk('public')->put($path, $content) ? $path : throw new RuntimeException('Fotografija se ne može sačuvati.');
+        return Storage::disk('public')->put($path, $content) ? $path : throw new RuntimeException('Fotografija se ne može spremiti.');
     }
 
     /** @return string|null zapis „host:443:ip“ za cURL */

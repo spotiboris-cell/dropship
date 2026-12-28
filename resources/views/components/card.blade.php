@@ -9,7 +9,7 @@
             @endif
         </a>
         @if ($product->isAvailable())
-            <button type="button" @click="$store.cart.add({{ $product->id }})" aria-label="Dodaj u korpu: {{ $product->name }}" class="absolute bottom-3 right-3 grid size-13 cursor-pointer place-items-center rounded-full bg-action text-white transition hover:scale-110"><x-sign name="plus" size="24" /></button>
+            <button type="button" @click="$store.cart.add({{ $product->id }})" aria-label="Dodaj u košaricu: {{ $product->name }}" class="absolute bottom-3 right-3 grid size-13 cursor-pointer place-items-center rounded-full bg-action text-white transition hover:scale-110"><x-sign name="plus" size="24" /></button>
         @else
             <span class="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 text-sm font-medium">Trenutno nema</span>
         @endif

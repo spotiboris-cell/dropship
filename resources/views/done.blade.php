@@ -19,13 +19,13 @@
             @foreach ($shipments as $shipment)
                 <p class="max-w-[34em] rounded-[28px] bg-tile p-5.5">Broj za praćenje pošiljke: <b class="[overflow-wrap:anywhere]">{{ $shipment->tracking_number }}</b>@if ($shipment->tracking_url)<br><a href="{{ $shipment->tracking_url }}" rel="noopener noreferrer" target="_blank" class="font-semibold underline">Prati pošiljku</a>@endif</p>
             @endforeach
-            <a href="{{ route('home') }}" class="btn bg-ink">Nazad na početnu</a>
+            <a href="{{ route('home') }}" class="btn bg-ink">Natrag na početnu</a>
         </div>
         <div class="flex flex-col gap-5 rounded-4xl bg-tile p-5 md:p-8.5">
             <h2 class="text-[28px] font-bold tracking-tight">Šaljemo na</h2>
             <p class="[overflow-wrap:anywhere]">{{ $order->name }}<br>{{ $order->address }}<br>{{ $order->postal_code }} {{ $order->city }}<br>{{ $order->phone }}</p>
             @foreach ($order->items as $item)<div class="flex items-center gap-3.5"><img src="{{ $item->product?->imageUrl() ?? '/favicon.svg' }}" alt="" class="size-21 shrink-0 rounded-[22px] bg-white object-contain p-1.5"><div class="min-w-0 flex-1"><span class="block font-medium leading-tight">{{ $item->name }}</span>Količina: {{ $item->quantity }}</div><span class="whitespace-nowrap font-bold">{{ Text::km($item->total) }}</span></div>@endforeach
-            <p>Nešto nije tačno? Nazovi <a href="{{ \App\Support\Shop::phoneLink() }}" class="font-semibold underline">{{ \App\Support\Shop::phone() }}</a>.</p>
+            <p>Nešto nije točno? Nazovi <a href="{{ \App\Support\Shop::phoneLink() }}" class="font-semibold underline">{{ \App\Support\Shop::phone() }}</a>.</p>
         </div>
     </div>
 </x-layout>

@@ -1,6 +1,6 @@
 @props(['value' => '', 'autofocus' => false])
 <form action="{{ route('search') }}" x-data="search(@js(route('search.suggest')), @js($value))" @click.outside="open = false" @keydown.escape="open = false" class="relative" role="search">
-    <label for="q" class="mb-3 block text-lg font-medium">Šta tražiš?</label>
+    <label for="q" class="mb-3 block text-lg font-medium">Što tražiš?</label>
     <div class="flex items-center gap-3 rounded-full bg-tile pl-5.5 pr-2">
         <x-sign name="search" size="24" />
         <input id="q" name="q" type="search" x-model="term" @input.debounce.200ms="load" @focus="open = hits.length > 0" autocomplete="off" @if($autofocus) autofocus @endif placeholder="Naziv ili šifra proizvoda" class="min-h-17 w-0 flex-1 bg-transparent text-xl outline-0 placeholder:text-muted">

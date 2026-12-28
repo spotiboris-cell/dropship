@@ -20,11 +20,12 @@ trait AgentPage
         return 'Dropshipping Agent';
     }
 
-    public function mountAgentPage(): void
+    /** Prije svega ostalog, jer ekrani čitaju tablice već pri otvaranju. */
+    public function bootAgentPage(): void
     {
         if (! Module::isReady()) {
             Notification::make()->warning()->title('Prvo klikni „Završi nadogradnju“ na nadzornoj ploči.')->send();
-            $this->redirect(Dashboard::getUrl());
+            abort(redirect(Dashboard::getUrl()));
         }
     }
 

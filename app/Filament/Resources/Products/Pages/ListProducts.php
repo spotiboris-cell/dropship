@@ -38,7 +38,7 @@ class ListProducts extends ListRecords
     {
         return [
             Action::make('export')->label('Izvezi u Excel')->icon('lucide-download')->color('gray')->visible(fn () => auth()->user()->isAdmin())
-                ->tooltip('Izvozi artikle koje tabela trenutno prikazuje, sa svih stranica')
+                ->tooltip('Izvozi artikle koje tablica trenutno prikazuje, sa svih stranica')
                 ->action(fn (): BinaryFileResponse => $this->export()),
             Action::make('import')->label('Uvezi iz Excela')->icon('lucide-upload')->color('gray')->visible(fn () => ImportProducts::canAccess())
                 ->url(ImportProducts::getUrl()),

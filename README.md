@@ -1,6 +1,6 @@
 # Osnova za webshopove
 
-Zajednička administracija i pozadina za sve webshopove, s neutralnim početnim izgledom. Laravel, MySQL/MariaDB, Blade, Tailwind i Filament. Kupovina je bez registracije, plaćanje pouzećem, a cijene su u KM.
+Zajednička administracija i pozadina za sve webshopove, s neutralnim početnim izgledom. Laravel, MySQL/MariaDB, Blade, Tailwind i Filament. Kupovina je bez registracije, plaćanje pouzećem, a cijene su u eurima, a tekstovi za kupce na hrvatskom.
 
 **Nova trgovina se pravi po uputi u [NOVI-PROJEKAT.md](NOVI-PROJEKAT.md).** Ovaj repozitorij nema proizvode, logotip, podatke firme ni lozinke i takav treba ostati.
 
@@ -17,7 +17,7 @@ Potrebno: PHP 8.3 ili noviji, Composer i MySQL ili MariaDB. Node.js treba samo z
 | `php artisan shop:admin e-mail` | pravi administratora, lozinka se unosi skriveno |
 | `php artisan shop:install` | sve gore navedeno odjednom, za hosting bez SSH-a; podatke čita iz `.env` |
 | `sh postavi.sh` | na hostingu pronalazi PHP i pokreće `shop:install`; rezultat piše u `postavljanje.txt` |
-| `php artisan shop:olx` | nove oglase iz OLX trgovine dodaje u webshop; na hostingu ga dvaput na sat pokreće Cron Jobs |
+| `php artisan shop:olx` | samo za trgovine u BiH: nove oglase iz OLX trgovine dodaje u webshop; na hostingu ga dvaput na sat pokreće Cron Jobs |
 | `php artisan serve` | pokreće trgovinu na http://localhost:8000 |
 
 Administracija je na `/admin`. Operater vidi narudžbe i proizvode, administrator sve. Proizvodi se dodaju ručno, uvozom iz Excela ili s OLX-a.

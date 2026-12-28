@@ -193,7 +193,7 @@ class CatalogPage extends Page implements HasTable
                 $record->update($data);
                 app(Catalog::class)->reprice($record);
                 AuditLog::write('proizvod uređen', $record->sku);
-                Notification::make()->success()->title('Sačuvano.')->send();
+                Notification::make()->success()->title('Spremljeno.')->send();
             });
     }
 

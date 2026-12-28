@@ -73,7 +73,7 @@ class PushNotifier
             if ($response instanceof Response && in_array($response->status(), [404, 410], true)) {
                 $device->delete();
             } else {
-                Log::warning('Obavještenje nije poslano', ['uredjaj' => $device->id, 'razlog' => $response instanceof Response ? $response->status().' '.mb_substr($response->body(), 0, 200) : $response?->getMessage()]);
+                Log::warning('Obavijest nije poslana', ['uredjaj' => $device->id, 'razlog' => $response instanceof Response ? $response->status().' '.mb_substr($response->body(), 0, 200) : $response?->getMessage()]);
             }
 
             return false;
@@ -97,13 +97,13 @@ class PushNotifier
 
         $pair = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
         if ($pair === false || ! openssl_pkey_export($pair, $private)) {
-            throw new RuntimeException('Server ne može napraviti ključ za obavještenja.');
+            throw new RuntimeException('Server ne može napraviti ključ za obavijesti.');
         }
 
         $point = openssl_pkey_get_details($pair)['ec'];
         $key = ['public' => self::encode("\x04".self::pad($point['x']).self::pad($point['y'])), 'private' => $private];
         if (! $disk->put(self::KEY_FILE, json_encode($key))) {
-            throw new RuntimeException('Ključ za obavještenja se ne može sačuvati.');
+            throw new RuntimeException('Ključ za obavijesti se ne može spremiti.');
         }
 
         return $key;
@@ -120,7 +120,7 @@ class PushNotifier
         ], JSON_UNESCAPED_SLASHES));
 
         if (! openssl_sign($content, $signature, $private, OPENSSL_ALGO_SHA256)) {
-            throw new RuntimeException('Obavještenje se ne može potpisati.');
+            throw new RuntimeException('Obavijest se ne može potpisati.');
         }
 
         return $content.'.'.self::encode(self::rawSignature($signature));

@@ -41,7 +41,7 @@ class AgentStats extends StatsOverviewWidget
         ];
     }
 
-    /** Trend se pokazuje samo kad postoje stvarni podaci za oba perioda. */
+    /** Trend se pokazuje samo kad postoje stvarni podaci za oba razdoblja. */
     private function trend(Stat $stat, float $now, float $before, string $text): Stat
     {
         if ($before <= 0 || $now === $before) {

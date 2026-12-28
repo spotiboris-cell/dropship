@@ -124,7 +124,7 @@ class PricingPage extends Page implements HasTable
             ->recordActions([
                 Action::make('edit')->label('Uredi')->icon('lucide-pencil')->iconButton()->schema(self::ruleSchema())->fillForm(fn (Rule $record) => ['category' => $record->scope_id, 'supplier' => $record->scope_id] + $record->toArray())
                     ->action(function (Rule $record, array $data) {
-                        // I proizvodi na koje je pravilo do sada važilo dobijaju novu cijenu.
+                        // I proizvodi na koje je pravilo do sada vrijedilo dobivaju novu cijenu.
                         Automation::markForReprice($record);
                         $record->update(self::ruleData($data + ['scope' => $record->scope, 'product' => $record->scope_id]));
                         $this->changed($record);
@@ -157,7 +157,7 @@ class PricingPage extends Page implements HasTable
     {
         AuditLog::write('pravilo cijene promijenjeno', Rule::SCOPES[$rule->scope], $rule->only(['scope_id', 'cost_from', 'type', 'percent', 'is_active']));
         $count = Automation::markForReprice($rule);
-        Notification::make()->success()->title('Pravilo je sačuvano.')->body($count ? "Nove cijene za $count proizvoda računaju se u pozadini." : null)->send();
+        Notification::make()->success()->title('Pravilo je spremljeno.')->body($count ? "Nove cijene za $count proizvoda računaju se u pozadini." : null)->send();
     }
 
     private static function ruleData(array $data): array

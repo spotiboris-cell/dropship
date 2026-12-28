@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-/** Upisuje proizvode dobavljača i održava ih tačnim. Isti posao rade uvoz i sinkronizacija. */
+/** Upisuje proizvode dobavljača i održava ih točnim. Isti posao rade uvoz i sinkronizacija. */
 class Catalog
 {
     public function __construct(private PriceCalculator $prices, private Publisher $publisher) {}
@@ -95,7 +95,7 @@ class Catalog
         }
 
         if (! $isPriced) {
-            $problem = ExchangeRate::rate() === null ? 'Kurs USD nije upisan u postavkama agenta.' : 'Dobavljač ne nudi dostavu u izabranu državu ili je dostava prespora.';
+            $problem = ExchangeRate::rate() === null ? 'Tečaj USD nije upisan u postavkama agenta.' : 'Dobavljač ne nudi dostavu u izabranu državu ili je dostava prespora.';
         }
 
         $active = $product->variants->where('is_active', true);
@@ -106,7 +106,7 @@ class Catalog
         $this->publisher->refresh($product);
     }
 
-    /** Tačna dostava i cijena, neposredno prije objave. */
+    /** Točna dostava i cijena, neposredno prije objave. */
     public function prepare(SupplierProduct $product, SupplierAdapter $api): void
     {
         if (! $product->shipping_is_exact) {
@@ -146,7 +146,7 @@ class Catalog
     {
         [$oldStock, $oldFrom, $oldShipping] = [$product->stock, $product->ship_from, $product->shipping_cost];
         $costs = $product->variants()->pluck('cost_usd', 'id');
-        // Poslije neuspjelih provjera razlog se briše ponovnim računanjem.
+        // Nakon neuspjelih provjera razlog se briše ponovnim računanjem.
         $hadFailures = $product->sync_failures > 0 || $product->status === SupplierProductStatus::Archived;
 
         DB::transaction(function () use ($product, $data) {

@@ -55,7 +55,7 @@ class ProductImport
             return $import;
         } catch (Throwable $e) {
             report($e);
-            $import->errors[] = 'Fajl se ne može pročitati. Sačuvaj ga u Excelu kao .xlsx i pokušaj ponovo.';
+            $import->errors[] = 'Datoteka se ne može pročitati. Spremi je u Excelu kao .xlsx i pokušaj ponovno.';
 
             return $import;
         }
@@ -69,7 +69,7 @@ class ProductImport
     public function save(?int $userId = null): array
     {
         if ($this->errors !== []) {
-            throw new InvalidArgumentException('Fajl s greškama se ne može uvesti.');
+            throw new InvalidArgumentException('Datoteka s greškama se ne može uvesti.');
         }
 
         return DB::transaction(function () use ($userId) {
@@ -159,7 +159,7 @@ class ProductImport
             if (! $product) {
                 $name = $this->key($data['name']);
                 if ($sku === '' && ($names->has($name) || isset($newNames[$name]))) {
-                    $this->errors[] = "Red $line: „{$data['name']}“ već postoji".($names->has($name) ? " pod šifrom {$names[$name]}" : " u redu {$newNames[$name]}").'. Upiši tu šifru, ili novu ako je to drugi artikal.';
+                    $this->errors[] = "Red $line: „{$data['name']}“ već postoji".($names->has($name) ? " pod šifrom {$names[$name]}" : " u redu {$newNames[$name]}").'. Upiši tu šifru, ili novu ako je to drugi artikl.';
 
                     continue;
                 }
@@ -183,7 +183,7 @@ class ProductImport
         }
 
         if ($rows === []) {
-            $this->errors[] = 'U fajlu nema nijednog artikla.';
+            $this->errors[] = 'U datoteci nema nijednog artikla.';
         }
     }
 
@@ -203,7 +203,7 @@ class ProductImport
             $label = ProductExport::title($key);
 
             if ($raw instanceof DateTimeInterface) {
-                $fail("Excel je u koloni „{$label}“ broj pretvorio u datum. Upiši ga ponovo.");
+                $fail("Excel je u stupcu „{$label}“ broj pretvorio u datum. Upiši ga ponovno.");
 
                 continue;
             }
@@ -230,7 +230,7 @@ class ProductImport
                 case 'sale_price':
                     $number = $text === null ? null : $this->number($raw);
                     if ($number === false || ($number !== null && ($number > 99999 || $number < ($key === 'price' ? 0 : 0.01)))) {
-                        $fail("„{$text}“ nije ispravan iznos u koloni „{$label}“.");
+                        $fail("„{$text}“ nije ispravan iznos u stupcu „{$label}“.");
                     } else {
                         $data[$key] = $number === null ? null : number_format($number, 2, '.', '');
                     }
@@ -239,7 +239,7 @@ class ProductImport
                 case 'warranty_months':
                     $number = $this->number($raw);
                     if ($number === false || floor($number) != $number || $number < 0 || $number > ($key === 'stock' ? 100000 : 120)) {
-                        $fail("„{$text}“ nije ispravan broj u koloni „{$label}“.");
+                        $fail("„{$text}“ nije ispravan broj u stupcu „{$label}“.");
                     } else {
                         $data[$key] = (int) $number;
                     }
@@ -275,12 +275,12 @@ class ProductImport
                 $warnings[] = "zaliha se od izvoza promijenila sa $exported na $product->stock";
             }
             if ((float) $product->price <= 0 && (float) $price > 0 && ($data['status'] ?? $product->status) === ProductStatus::Hidden) {
-                $warnings[] = 'dobija cijenu, ali ostaje skriven. Da se vidi u trgovini, u kolonu Status upiši Aktivan';
+                $warnings[] = 'dobiva cijenu, ali ostaje skriven. Da se vidi u trgovini, u stupac Status upiši Aktivan';
             }
         } else {
             foreach (['name', 'price', 'category_id'] as $key) {
                 if (! isset($data[$key]) && ! ($key === 'category_id' && ($row['category'] ?? null) !== null)) {
-                    $fail('novi artikal mora imati naziv, cijenu i kategoriju. Ako artikal već postoji, provjeri šifru.');
+                    $fail('novi artikl mora imati naziv, cijenu i kategoriju. Ako artikl već postoji, provjeri šifru.');
                     break;
                 }
             }
@@ -401,7 +401,7 @@ class ProductImport
                     }
 
                     if (count($rows) >= self::MAX_ROWS) {
-                        throw new InvalidArgumentException('Fajl može imati najviše '.self::MAX_ROWS.' artikala.');
+                        throw new InvalidArgumentException('Datoteka može imati najviše '.self::MAX_ROWS.' artikala.');
                     }
                     $rows[$line] = $data;
                 }
@@ -438,7 +438,7 @@ class ProductImport
         }
 
         if (! in_array('sku', $columns, true)) {
-            throw new InvalidArgumentException('Prvi red fajla mora imati iste naslove kolona kao izvoz, a kolona „Šifra“ je obavezna. Artikli moraju biti na prvom listu.');
+            throw new InvalidArgumentException('Prvi red datoteke mora imati iste naslove stupaca kao izvoz, a stupac „Šifra“ je obavezan. Artikli moraju biti na prvom listu.');
         }
 
         return $columns;

@@ -163,7 +163,7 @@ class CatalogTest extends AgentTestCase
         $this->assertFalse($black->isAvailable());
         $this->assertSame([$white->id, null], [$black->variant_of_id, $white->variant_of_id]);
         $this->assertTrue(ProductSyncLog::where('field', 'stock')->where('sku', 'CJP1-01')->where('new', '0')->exists());
-        $this->postJson('/korpa', ['id' => $black->id])->assertJsonPath('count', 0);
+        $this->postJson('/kosarica', ['id' => $black->id])->assertJsonPath('count', 0);
     }
 
     public function test_hidden_when_out_of_stock_and_back_when_it_returns(): void

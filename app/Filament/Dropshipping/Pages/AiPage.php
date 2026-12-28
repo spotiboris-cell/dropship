@@ -127,7 +127,7 @@ class AiPage extends Page implements HasTable
             ->action(function (SupplierProduct $record, array $data) {
                 app(AiOptimizer::class)->accept($record->latestOptimization, $data);
                 AuditLog::write('AI prijedlog prihvaćen', $record->sku);
-                Notification::make()->success()->title('Tekst je spremljen.')->body('Izvorni podaci dobavljača su ostali sačuvani.')->send();
+                Notification::make()->success()->title('Tekst je spremljen.')->body('Izvorni podaci dobavljača su ostali spremljeni.')->send();
             });
     }
 

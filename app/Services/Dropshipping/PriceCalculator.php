@@ -30,7 +30,7 @@ class PriceCalculator
         $fixed = (float) Settings::get('payment_fixed');
         $minProfit = (float) ($rule?->min_profit ?? Settings::get('min_profit'));
 
-        // Dio svake naplaćene jedinice koji ostaje poslije PDV-a i naknade.
+        // Dio svake naplaćene jedinice koji ostaje nakon PDV-a i naknade.
         $kept = 1 / (1 + $vat) - $fee;
         $percent = ($rule?->percent ?? 0) / 100;
 
@@ -41,7 +41,7 @@ class PriceCalculator
         $problem = null;
 
         if ($rule === null) {
-            $problem = 'Nijedno pravilo cijene ne važi za ovaj proizvod.';
+            $problem = 'Nijedno pravilo cijene ne vrijedi za ovaj proizvod.';
         } elseif ($rule->type === ProductPriceRule::MARKUP) {
             $prices[] = ($cost * (1 + $percent) + $fixed) / $kept;
         } elseif (($share = (1 - $percent) / (1 + $vat) - $fee) > 0) {
@@ -64,7 +64,7 @@ class PriceCalculator
         $profit = round($net - $payment - $cost, 2);
         $margin = $net > 0 ? round($profit / $net * 100, 2) : 0.0;
 
-        // Zaokruženi prikaz marže ne smije zaustaviti proizvod koji je tačno na granici.
+        // Zaokruženi prikaz marže ne smije zaustaviti proizvod koji je točno na granici.
         if ($profit < (float) Settings::get('min_profit') - 0.01) {
             $problem ??= 'Zarada je ispod najmanje dozvoljene.';
         } elseif ($margin < (float) Settings::get('min_margin') - 0.01) {

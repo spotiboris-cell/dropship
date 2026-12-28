@@ -7,7 +7,7 @@
         <p style="margin-top:.5rem;opacity:.75">Novi oglas s OLX-a postaje proizvod s istim nazivom, cijenom, opisom i fotografijama. Kad cijena, fotografija ili kategorija nije sigurna, ili kad kategorije još nema u webshopu, proizvod ostaje skriven i čeka te pod Proizvodi, filter „Za provjeru“.</p>
         @if ($isLate)
             <div style="margin-top:1rem">
-                <p style="font-weight:600;color:var(--warning-700)">Automatska provjera ne radi. U cPanelu otvori Cron Jobs, izaberi „Twice Per Hour“ i u polje Command zalijepi:</p>
+                <p style="font-weight:600;color:var(--warning-700)">Automatska provjera ne radi. U cPanelu otvori Cron Jobs, odaberi „Twice Per Hour“ i u polje Command zalijepi:</p>
                 <code style="display:block;margin-top:.5rem;padding:.75rem;border:1px solid var(--adm-line-strong);border-radius:.5rem;overflow-wrap:anywhere;user-select:all">{{ $command }}</code>
             </div>
         @endif
@@ -39,7 +39,7 @@
                         <div style="flex:1 1 18rem;min-width:0;overflow-wrap:anywhere">
                             <p>{{ $proposal->isBrand() ? 'Nova marka' : 'Nova kategorija' }}: <strong>{{ $proposal->label() }}</strong></p>
                             @if (! $proposal->isBrand())<p style="opacity:.7">Na OLX-u: {{ $proposal->name }}</p>@endif
-                            <p style="opacity:.7">{{ $proposal->ads->count() === 1 ? 'Artikal' : 'Artikala '.$proposal->ads->count() }}: {{ $proposal->ads->take(3)->pluck('title')->join(', ') }}{{ $proposal->ads->count() > 3 ? '…' : '' }}</p>
+                            <p style="opacity:.7">{{ $proposal->ads->count() === 1 ? 'Artikl' : 'Artikala '.$proposal->ads->count() }}: {{ $proposal->ads->take(3)->pluck('title')->join(', ') }}{{ $proposal->ads->count() > 3 ? '…' : '' }}</p>
                         </div>
                         <div style="display:flex;flex-wrap:wrap;gap:.5rem">
                             {{ ($this->createProposalAction)(['id' => $proposal->id]) }}

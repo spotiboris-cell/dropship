@@ -12,9 +12,9 @@ return [
     // Početak šifre novih proizvoda, npr. ART-00001. Ne mijenjaj ga kad trgovina već ima proizvode.
     'sku_prefix' => env('SKU_PREFIX', 'ART'),
 
-    // Valuta i država trgovine: BAM i BA, ili EUR i HR. Iznosi se ne preračunavaju, mijenja se samo oznaka.
-    'currency' => env('SHOP_CURRENCY', 'BAM'),
-    'country' => env('SHOP_COUNTRY', 'BA'),
+    // Valuta i država trgovine: EUR i HR, ili BAM i BA. Iznosi se ne preračunavaju, mijenja se samo oznaka.
+    'currency' => env('SHOP_CURRENCY', 'EUR'),
+    'country' => env('SHOP_COUNTRY', 'HR'),
 
     // Boja dugmadi i grafova u administraciji. Uzmi tamniju boju, jer je tekst na dugmadima bijel.
     'admin_color' => '#1f5a43',

@@ -22,7 +22,7 @@ class ManageSettings extends ManageRecords
                 ->modalDescription(fn () => 'Probna poruka ide na: '.implode(', ', Shop::orderEmails()))
                 ->action(fn () => $this->sendTestMail()),
             Action::make('newKey')->label('Zamijeni APP_KEY')->color('gray')->requiresConfirmation()
-                ->modalDescription('Upisuje novi tajni ključ u .env. Svi se moraju ponovo prijaviti, a kupcima se isprazni korpa. Narudžbe i proizvodi ostaju isti.')
+                ->modalDescription('Upisuje novi tajni ključ u .env. Svi se moraju ponovno prijaviti, a kupcima se isprazni košarica. Narudžbe i proizvodi ostaju isti.')
                 ->action(fn () => $this->replaceKey()),
         ];
     }
@@ -33,7 +33,7 @@ class ManageSettings extends ManageRecords
         Artisan::call('key:generate', ['--force' => true]);
 
         if (config('app.key') === $old || ! str_contains((string) file_get_contents(app()->environmentFilePath()), 'APP_KEY='.config('app.key'))) {
-            Notification::make()->danger()->persistent()->title('Ključ nije zamijenjen')->body('Fajl .env se ne može izmijeniti.')->send();
+            Notification::make()->danger()->persistent()->title('Ključ nije zamijenjen')->body('Datoteka .env se ne može izmijeniti.')->send();
 
             return;
         }
@@ -44,7 +44,7 @@ class ManageSettings extends ManageRecords
     private function sendTestMail(): void
     {
         if (in_array(config('mail.default'), ['log', 'array'], true) && ! app()->runningUnitTests()) {
-            Notification::make()->warning()->persistent()->title('Slanje e-maila još nije uključeno')->body('Upiši MAIL_ podatke u fajl .env, pa pokušaj ponovo.')->send();
+            Notification::make()->warning()->persistent()->title('Slanje e-maila još nije uključeno')->body('Upiši MAIL_ podatke u datoteku .env, pa pokušaj ponovno.')->send();
 
             return;
         }

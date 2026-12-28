@@ -22,7 +22,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
-/** Koja kategorija dobavljača ide u koju kategoriju webshopa, i šta se smije automatski uvoziti. */
+/** Koja kategorija dobavljača ide u koju kategoriju webshopa, i što se smije automatski uvoziti. */
 class CategoriesPage extends Page implements HasTable
 {
     use AgentPage;

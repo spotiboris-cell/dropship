@@ -53,7 +53,7 @@ interface SupplierAdapter
     public function shipping(array $lines, string $from, string $to, ?string $postalCode = null): array;
 
     /**
-     * Mora biti bezbjedno za ponavljanje: isti broj narudžbe nikad ne pravi drugu narudžbu.
+     * Mora biti sigurno za ponavljanje: isti broj narudžbe nikad ne pravi drugu narudžbu.
      *
      * @param  array{number: string, name: string, phone: string, email: ?string, address: string, city: string, postal_code: string, country: string, country_name: string, from: string, method: string, note: ?string, sandbox: bool, pay: bool, amount: float}  $order
      * @param  array<int, array{variant_id: string, sku: string, quantity: int, line_id: string}>  $lines

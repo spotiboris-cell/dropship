@@ -25,8 +25,8 @@ class AutomationRule extends Model
 
     /** Ključ => naziv i objašnjenje. */
     public const ALL = [
-        self::IMPORT => ['Uvoz novih proizvoda', 'Jednom dnevno uvozi nove proizvode prema sačuvanom filteru i dnevnom ograničenju.'],
-        self::AI => ['Prevođenje i AI optimizacija', 'Nove proizvode šalje na AI obradu. Prijedlog bez upozorenja prihvata se sam.'],
+        self::IMPORT => ['Uvoz novih proizvoda', 'Jednom dnevno uvozi nove proizvode prema spremljenom filteru i dnevnom ograničenju.'],
+        self::AI => ['Prevođenje i AI optimizacija', 'Nove proizvode šalje na AI obradu. Prijedlog bez upozorenja prihvaća se sam.'],
         self::PRICING => ['Računanje prodajnih cijena', 'Primjenjuje pravila marže čim se proizvod uveze ili mu se promijeni trošak.'],
         self::PUBLISH => ['Objavljivanje proizvoda', 'Objavljuje proizvode koji imaju prevod, kategoriju, zalihu i dovoljnu zaradu.'],
         self::SYNC_PRICES => ['Sinkronizacija cijena', 'Preuzima nove nabavne cijene i prema njima mijenja cijene u webshopu.'],

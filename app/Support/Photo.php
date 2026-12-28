@@ -4,16 +4,16 @@ namespace App\Support;
 
 use RuntimeException;
 
-/** Fotografije preuzete s drugih servera smanjuju se prije čuvanja. */
+/** Fotografije preuzete s drugih servera smanjuju se prije spremanja. */
 class Photo
 {
-    /** @return array{0: string, 1: string} sadržaj i nastavak fajla */
+    /** @return array{0: string, 1: string} sadržaj i nastavak datoteke */
     public static function shrink(string $content): array
     {
         $info = @getimagesizefromstring($content);
         $extension = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$info[2] ?? 0] ?? null;
         if ($extension === null || $info[0] * $info[1] > 40_000_000) {
-            throw new RuntimeException('Fajl nije ispravna fotografija.');
+            throw new RuntimeException('Datoteka nije ispravna fotografija.');
         }
 
         if (! function_exists('imagewebp') || ! $image = @imagecreatefromstring($content)) {

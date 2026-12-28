@@ -30,7 +30,7 @@ class OrderMessages
             } catch (Throwable $e) {
                 report($e);
 
-                // Kad server za poštu uopšte nije dostupan, kupac ne čeka na svaku adresu posebno.
+                // Kad server za poštu uopće nije dostupan, kupac ne čeka na svaku adresu posebno.
                 if ($e instanceof TransportExceptionInterface && ! $e instanceof UnexpectedResponseException) {
                     break;
                 }

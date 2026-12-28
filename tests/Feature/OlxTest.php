@@ -36,6 +36,7 @@ class OlxTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['shop.currency' => 'BAM', 'shop.country' => 'BA']); // OLX radi samo u BiH.
         Storage::fake('local');
         Storage::fake('public');
         // Primjer popunjenih pravila, za trgovinu baterijama.
@@ -118,7 +119,7 @@ class OlxTest extends TestCase
         $product = Product::where('sku', 'ART-00042')->firstOrFail();
         $this->assertSame(['90.00', '70.00', 5, ProductStatus::Active, null], [$product->price, $product->sale_price, $product->stock, $product->status, $product->review_note]);
         $this->assertSame('Baterije', $product->primaryCategory()->name);
-        $this->assertStringStartsWith("Odgovara za HP 240\nGarancija 12 mjeseci.", $product->description);
+        $this->assertStringStartsWith("Odgovara za HP 240\nJamstvo 12 mjeseci.", $product->description);
         $this->assertStringNotContainsStringIgnoringCase('poštarina', $product->description);
         $this->assertSame(['14.800', '2200.000'], $product->specs()->orderBy('attribute_id')->pluck('number')->map(fn ($n) => number_format((float) $n, 3, '.', ''))->all());
         $path = $product->images()->sole()->path;

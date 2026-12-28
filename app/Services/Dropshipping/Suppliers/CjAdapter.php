@@ -21,7 +21,7 @@ class CjAdapter implements SupplierAdapter
 
     private const BAD_TOKEN = [1600001, 1600002, 1600003];
 
-    /** Privremene greške: sistem zauzet, previše zahtjeva, isteklo čekanje, skladišta nedostupna. */
+    /** Privremene greške: sustav zauzet, previše zahtjeva, isteklo čekanje, skladišta nedostupna. */
     private const TEMPORARY = [1600000, 1600200, 1600301, 1608002];
 
     private const NO_POINTS = [429, 1600201, 16900500];
@@ -230,7 +230,7 @@ class CjAdapter implements SupplierAdapter
         $data = is_array($answer['data'] ?? null) ? $answer['data'] : [];
         $code = (int) ($answer['code'] ?? 0);
 
-        // Bez broja narudžbe nema potvrde, ma šta poruka govorila.
+        // Bez broja narudžbe nema potvrde, ma što poruka govorila.
         if (filled($data['orderId'] ?? null) && ($code === self::OK || in_array($code, self::CREATED_UNPAID, true))) {
             return [
                 'id' => (string) $data['orderId'],
@@ -319,7 +319,7 @@ class CjAdapter implements SupplierAdapter
         return config('dropshipping.cj.key') ?: $this->supplier->secret('api_key');
     }
 
-    /** Token važi 180 dana, a CJ dozvoljava samo jedan zahtjev za token u sekundi. */
+    /** Token vrijedi 180 dana, a CJ dozvoljava samo jedan zahtjev za token u sekundi. */
     private function token(): string
     {
         $token = $this->supplier->secret('access_token');
@@ -353,7 +353,7 @@ class CjAdapter implements SupplierAdapter
         });
     }
 
-    /** Token pripada jednom ključu, pa se poslije zamjene ključa traži novi. */
+    /** Token pripada jednom ključu, pa se nakon zamjene ključa traži novi. */
     private function fingerprint(): string
     {
         return hash('sha256', (string) $this->key());

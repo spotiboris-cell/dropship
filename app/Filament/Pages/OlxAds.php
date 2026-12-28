@@ -92,7 +92,7 @@ class OlxAds extends Page implements HasTable
             ->schema(fn (array $arguments) => [
                 TextInput::make('name')->label('Naziv')->required()->maxLength(100),
                 Select::make('parent')->label('Gdje se nalazi')->required()->visible(! $this->proposal($arguments)->isBrand())
-                    ->options(fn () => [0 => 'Nova glavna kategorija, vidi se u meniju'] + Category::whereNull('parent_id')->where('is_visible', true)->orderBy('position')->get()->mapWithKeys(fn (Category $c) => [$c->id => "Podkategorija u: $c->name"])->all()),
+                    ->options(fn () => [0 => 'Nova glavna kategorija, vidi se u izborniku'] + Category::whereNull('parent_id')->where('is_visible', true)->orderBy('position')->get()->mapWithKeys(fn (Category $c) => [$c->id => "Podkategorija u: $c->name"])->all()),
             ])
             ->action(function (array $arguments, array $data) {
                 $proposal = $this->proposal($arguments);
@@ -103,10 +103,10 @@ class OlxAds extends Page implements HasTable
 
     public function useExistingAction(): Action
     {
-        return Action::make('useExisting')->label('Izaberi postojeću')->size('sm')->color('gray')
+        return Action::make('useExisting')->label('Odaberi postojeću')->size('sm')->color('gray')
             ->modalHeading(fn (array $arguments) => $this->proposal($arguments)->label())
-            ->modalDescription('I naredni takvi oglasi će ići na izabrano mjesto.')
-            ->modalSubmitActionLabel('Sačuvaj')
+            ->modalDescription('I sljedeći takvi oglasi će ići na odabrano mjesto.')
+            ->modalSubmitActionLabel('Spremi')
             ->schema(fn (array $arguments) => [
                 Select::make('target')->label($this->proposal($arguments)->isBrand() ? 'Marka' : 'Kategorija')->required()->searchable()
                     ->options(fn () => $this->proposal($arguments)->isBrand() ? Brand::orderBy('name')->pluck('name', 'id')->all() : ProductResource::categoryOptions()),
@@ -114,7 +114,7 @@ class OlxAds extends Page implements HasTable
             ->action(function (array $arguments, array $data) {
                 $proposal = $this->proposal($arguments);
                 $proposal->accept((int) $data['target']);
-                $this->accepted($proposal, 'Sačuvano.');
+                $this->accepted($proposal, 'Spremljeno.');
             });
     }
 
@@ -133,7 +133,7 @@ class OlxAds extends Page implements HasTable
             ->action(function () {
                 $brands = self::waitingBrands()->get();
                 $brands->each(fn (OlxProposal $proposal) => $proposal->createBrand($proposal->name));
-                Notification::make()->success()->title("Kreirano marki: {$brands->count()}")->body('Oglase koji su ih čekali uvezi dugmetom „Uvezi sve poznate“.')->send();
+                Notification::make()->success()->title("Kreirano marki: {$brands->count()}")->body('Oglase koji su ih čekali uvezi gumbom „Uvezi sve poznate“.')->send();
             });
     }
 
@@ -146,7 +146,7 @@ class OlxAds extends Page implements HasTable
     {
         $waiting = $proposal->ads()->whereNull('product_id')->count();
         Notification::make()->success()->title($title)
-            ->body($waiting ? "Oglasa koji su ovo čekali: $waiting. Uvezi ih dugmetom „Uvezi sve poznate“." : null)->send();
+            ->body($waiting ? "Oglasa koji su ovo čekali: $waiting. Uvezi ih gumbom „Uvezi sve poznate“." : null)->send();
     }
 
     private function proposal(array $arguments): OlxProposal
@@ -186,7 +186,7 @@ class OlxAds extends Page implements HasTable
                     ->action(fn (OlxAd $record) => $record->update(['status' => OlxAdStatus::Ignored])),
             ])
             ->toolbarActions([
-                BulkAction::make('addSelected')->label('Dodaj izabrane u webshop')->requiresConfirmation()
+                BulkAction::make('addSelected')->label('Dodaj odabrane u webshop')->requiresConfirmation()
                     ->modalDescription('Odjednom se dodaje najviše '.OlxSync::BATCH.' artikala. Preuzimanje može trajati do jedne minute.')
                     ->action(fn (Collection $records) => $this->add($records))->deselectRecordsAfterCompletion(),
             ])
@@ -206,7 +206,7 @@ class OlxAds extends Page implements HasTable
                 }),
             Action::make('import')->label('Uvezi sve poznate')->color('gray')->visible(fn () => ! OlxSync::isImporting())
                 ->modalHeading('Uvezi sve oglase s poznatom kategorijom i markom')
-                ->modalDescription(fn () => 'Pregledaće se oglasi kojih nema u webshopu: '.OlxAd::importable()->count().'. Uvoze se samo oni čiju kategoriju i marku webshop već ima, i odmah su vidljivi kupcima. Nove marke i kategorije dobijaš kao prijedloge.')
+                ->modalDescription(fn () => 'Pregledat će se oglasi kojih nema u webshopu: '.OlxAd::importable()->count().'. Uvoze se samo oni čiju kategoriju i marku webshop već ima, i odmah su vidljivi kupcima. Nove marke i kategorije dobivaš kao prijedloge.')
                 ->modalSubmitActionLabel('Pokreni uvoz')
                 ->schema([Toggle::make('unbranded')->label('Uvezi i oglase bez marke u nazivu')->helperText('Kategorija i tada mora biti poznata.')])
                 ->action(fn (array $data) => OlxSync::startImport((bool) $data['unbranded'])),
@@ -274,7 +274,7 @@ class OlxAds extends Page implements HasTable
             return;
         }
 
-        $body = $start."Dodano: {$count['added']}. Već u webshopu: {$count['linked']}. Nije uspjelo: {$count['failed']}.".($left ? " Preostalo: $left, izaberi ih ponovo." : '');
+        $body = $start."Dodano: {$count['added']}. Već u webshopu: {$count['linked']}. Nije uspjelo: {$count['failed']}.".($left ? " Preostalo: $left, odaberi ih ponovno." : '');
         $notification = Notification::make()->title('Gotovo')->body($body)->persistent();
         ($count['failed'] ? $notification->warning() : $notification->success())->send();
     }

@@ -58,8 +58,8 @@ class LogsPage extends Page implements HasTable
             return $table->query(fn () => AuditLog::query()->with('user'))
                 ->columns([
                     TextColumn::make('created_at')->label('Kada')->dateTime('d. m. Y. H:i')->sortable(),
-                    TextColumn::make('user.name')->label('Ko')->placeholder('Agent'),
-                    TextColumn::make('action')->label('Šta')->weight('medium')->searchable(),
+                    TextColumn::make('user.name')->label('Tko')->placeholder('Agent'),
+                    TextColumn::make('action')->label('Što')->weight('medium')->searchable(),
                     TextColumn::make('subject')->label('Na čemu')->placeholder('—')->wrap()->searchable(),
                     TextColumn::make('info')->label('Detalji')->state(fn (AuditLog $record) => $record->details ? json_encode($record->details, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null)->limit(120)->wrap()->placeholder('—'),
                 ])

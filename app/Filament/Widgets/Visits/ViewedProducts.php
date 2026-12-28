@@ -16,8 +16,8 @@ class ViewedProducts extends Widget
     protected function getViewData(): array
     {
         return [
-            'heading' => 'Najgledaniji artikli po broju posjetilaca',
-            'empty' => 'U ovom periodu niko nije otvorio artikal.',
+            'heading' => 'Najgledaniji artikli po broju posjetitelja',
+            'empty' => 'U ovom razdoblju nitko nije otvorio artikl.',
             'rows' => (new VisitReport($this->period()))->products()->map(fn ($p) => [
                 'name' => $p->name,
                 'url' => ProductResource::getUrl('edit', ['record' => $p->id]),

@@ -31,10 +31,10 @@ trait SavesSettings
 
         if ($changes !== []) {
             Settings::save($changes);
-            AuditLog::write('postavke promijenjene', $this->getTitle(), ['prije' => array_intersect_key($old, $changes), 'poslije' => $changes]);
+            AuditLog::write('postavke promijenjene', $this->getTitle(), ['prije' => array_intersect_key($old, $changes), 'nakon' => $changes]);
             $this->settingsSaved($changes);
         }
 
-        Notification::make()->success()->title('Postavke su sačuvane.')->send();
+        Notification::make()->success()->title('Postavke su spremljene.')->send();
     }
 }

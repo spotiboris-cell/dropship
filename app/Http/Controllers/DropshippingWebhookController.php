@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 
 /**
  * Dobavljač javlja da se nešto promijenilo. Sadržaju poruke se ne vjeruje:
- * proizvod ili narudžba se samo označe, a tačno stanje se pročita od dobavljača u sljedećoj minuti.
+ * proizvod ili narudžba se samo označe, a točno stanje se pročita od dobavljača u sljedećoj minuti.
  */
 class DropshippingWebhookController extends Controller
 {

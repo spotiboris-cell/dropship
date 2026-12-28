@@ -57,8 +57,8 @@ class ImportProducts extends Page
         $this->authorizeAdmin();
         $this->reset('checked', 'preview');
         $this->validate(['file' => ['required', 'file', 'extensions:xlsx', 'max:10240']], [
-            'file.required' => 'Izaberi Excel fajl.',
-            'file.*' => 'Fajl mora biti Excel (.xlsx), najviše 10 MB.',
+            'file.required' => 'Odaberi Excel datoteku.',
+            'file.*' => 'Datoteka mora biti Excel (.xlsx), najviše 10 MB.',
         ]);
         set_time_limit(180);
 
@@ -102,7 +102,7 @@ class ImportProducts extends Page
     {
         return [
             Action::make('backup')->label('Preuzmi stanje prije zadnjeg uvoza')->color('gray')
-                ->tooltip('Uvozom ovog fajla vraćaš stare vrijednosti, osim zalihe')
+                ->tooltip('Uvozom ove datoteke vraćaš stare vrijednosti, osim zalihe')
                 ->visible(fn () => $this->backups() !== [])
                 ->action(fn (): BinaryFileResponse => response()->download(Storage::disk('local')->path(last($this->backups())))),
         ];

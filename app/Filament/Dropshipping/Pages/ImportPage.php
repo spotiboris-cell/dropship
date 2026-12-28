@@ -58,7 +58,7 @@ class ImportPage extends Page
         $currency = Text::currency();
 
         return $schema->statePath('data')->components([
-            Section::make('Šta tražiš?')->icon('lucide-search')->columns(['default' => 1, 'sm' => 2, 'xl' => 4])->schema([
+            Section::make('Što tražiš?')->icon('lucide-search')->columns(['default' => 1, 'sm' => 2, 'xl' => 4])->schema([
                 Select::make('supplier')->label('Dobavljač')->options(fn () => Supplier::where('is_active', true)->pluck('name', 'id'))->required()->selectablePlaceholder(false),
                 TextInput::make('keyword')->label('Ključna riječ')->placeholder('npr. wireless mouse')->helperText('Dobavljač pretražuje engleske nazive.')->maxLength(200),
                 Select::make('categories')->label('Kategorije dobavljača')->multiple()->searchable()->maxItems(20)

@@ -49,7 +49,7 @@ class Payments
         }, ARRAY_FILTER_USE_KEY);
     }
 
-    /** Za tekstove u trgovini: „plaćaš kuriru“ važi samo dok je pouzeće jedini način. */
+    /** Za tekstove u trgovini: „plaćaš kuriru“ vrijedi samo dok je pouzeće jedini način. */
     public static function isCashOnly(): bool
     {
         return array_keys(self::methods()) === [self::CASH];

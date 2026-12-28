@@ -9,12 +9,12 @@ class Shop
 {
     public static function deliveryFee(): float
     {
-        return (float) Setting::get('delivery_fee', '12');
+        return (float) Setting::get('delivery_fee', '6');
     }
 
     public static function freeDeliveryOver(): float
     {
-        return (float) Setting::get('free_delivery_over', '150');
+        return (float) Setting::get('free_delivery_over', '75');
     }
 
     public static function deliveryFor(float $subtotal): float
@@ -58,13 +58,13 @@ class Shop
 
     public static function dialCode(): string
     {
-        return config('shop.country') === 'HR' ? '385' : '387';
+        return config('shop.country') === 'BA' ? '387' : '385';
     }
 
     /** Država u rečenici „dostava u cijeloj …“. */
     public static function countryName(): string
     {
-        return config('shop.country') === 'HR' ? 'Hrvatskoj' : 'BiH';
+        return config('shop.country') === 'BA' ? 'BiH' : 'Hrvatskoj';
     }
 
     public static function phoneLink(): string

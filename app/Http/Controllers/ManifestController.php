@@ -16,7 +16,7 @@ class ManifestController extends Controller
             'id' => '/admin',
             'name' => Shop::name().' administracija',
             'short_name' => Shop::name(),
-            'lang' => 'bs',
+            'lang' => 'hr',
             'start_url' => '/admin/orders',
             'scope' => '/admin',
             'display' => 'standalone',

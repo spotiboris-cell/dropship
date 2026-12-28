@@ -93,7 +93,7 @@ class SyncPage extends Page implements HasTable
                 TextColumn::make('sku')->label('SKU')->searchable(),
                 TextColumn::make('field')->label('Podatak')->badge()->color('gray')->formatStateUsing(fn ($state) => ProductSyncLog::FIELDS[$state] ?? $state),
                 TextColumn::make('old')->label('Prije')->placeholder('—')->limit(40),
-                TextColumn::make('new')->label('Poslije')->placeholder('—')->limit(40)->weight('medium'),
+                TextColumn::make('new')->label('Nakon')->placeholder('—')->limit(40)->weight('medium'),
             ])
             ->filters([SelectFilter::make('field')->label('Podatak')->options(ProductSyncLog::FIELDS)])
             ->defaultSort('id', 'desc')->emptyStateHeading('Još nema promjena')->emptyStateDescription('Ovdje se vidi svaka promjena cijene, zalihe, varijante i statusa.');

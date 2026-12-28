@@ -25,7 +25,7 @@ class PaymentTest extends TestCase
         parent::setUp();
         Mail::fake();
         config(['shop.currency' => 'EUR', 'shop.country' => 'HR', 'shop.stripe.secret' => 'sk_test', 'shop.stripe.webhook_secret' => 'whsec']);
-        foreach (['bank_iban' => 'HR1210010051863000160', 'bank_recipient' => 'Firma d.o.o.'] as $key => $value) {
+        foreach (['bank_iban' => 'HR1210010051863000160', 'bank_recipient' => 'Tvrtka d.o.o.'] as $key => $value) {
             Setting::updateOrCreate(['key' => $key], ['label' => $key, 'value' => $value]);
         }
         Http::preventStrayRequests();
@@ -34,7 +34,7 @@ class PaymentTest extends TestCase
 
     private function buy(string $method): Order
     {
-        $this->postJson('/korpa', ['id' => $this->product()->id])->assertOk();
+        $this->postJson('/kosarica', ['id' => $this->product()->id])->assertOk();
         $this->post('/narudzba', ['name' => 'Test Kupac', 'phone' => '091 123 4567', 'address' => 'Ulica 1', 'postal_code' => '10000', 'city' => 'Zagreb', 'email' => 'kupac@primjer.test', 'token' => (string) Str::uuid(), 'payment_method' => $method])->assertRedirect();
 
         return Order::latest('id')->first();
@@ -104,7 +104,7 @@ class PaymentTest extends TestCase
     public function test_unavailable_method_is_refused(): void
     {
         config(['shop.stripe.secret' => null]);
-        $this->postJson('/korpa', ['id' => $this->product()->id]);
+        $this->postJson('/kosarica', ['id' => $this->product()->id]);
         $this->post('/narudzba', ['name' => 'Test Kupac', 'phone' => '091 123 4567', 'address' => 'Ulica 1', 'postal_code' => '10000', 'city' => 'Zagreb', 'token' => (string) Str::uuid(), 'payment_method' => 'kartica'])->assertSessionHasErrors('payment_method');
         $this->assertSame(0, Order::count());
     }

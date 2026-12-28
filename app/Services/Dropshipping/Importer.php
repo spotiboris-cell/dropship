@@ -79,7 +79,7 @@ class Importer
         ];
     }
 
-    /** Obrađuje jednu stranicu. Vraća false kad više nema šta tražiti. */
+    /** Obrađuje jednu stranicu. Vraća false kad više nema što tražiti. */
     public function step(SupplierImport $import): bool
     {
         // Dva radnika ne smiju istovremeno pomjerati isti uvoz.

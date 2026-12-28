@@ -22,7 +22,7 @@ class Automation
             $limits['cost_to'] !== null && $costs->max() > $limits['cost_to'] ? 'Nabavna cijena je iznad dozvoljene.' : null,
             self::isCategoryAllowed($product->supplierCategory, $product->supplier_id) ? null : 'Kategorija dobavljača nije dozvoljena.',
             $limits['only_eu'] && ! in_array($product->ship_from, config('dropshipping.eu'), true) ? 'Nije u EU skladištu.' : null,
-            // Pravilo ocjene važi samo kad dobavljač ocjenu objavljuje.
+            // Pravilo ocjene vrijedi samo kad dobavljač ocjenu objavljuje.
             $limits['min_rating'] !== null && $product->rating !== null && $product->rating < $limits['min_rating'] ? 'Ocjena je ispod dozvoljene.' : null,
             $limits['max_delivery_days'] > 0 && ($days === null || $days > $limits['max_delivery_days']) ? 'Rok dostave je predug ili nepoznat.' : null,
             $product->margin_min === null || $product->margin_min < $limits['min_margin'] ? 'Marža je ispod najmanje dozvoljene.' : null,

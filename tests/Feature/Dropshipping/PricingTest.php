@@ -10,7 +10,7 @@ use App\Services\Dropshipping\Suppliers\Suppliers;
 
 class PricingTest extends AgentTestCase
 {
-    /** Bez PDV-a, naknada i zaokruživanja marža mora biti tačno ona iz pravila. */
+    /** Bez PDV-a, naknada i zaokruživanja marža mora biti točno ona iz pravila. */
     public function test_margin_and_markup_are_different_things(): void
     {
         Settings::save(['usd_rate' => 1, 'vat_percent' => 0, 'payment_percent' => 0, 'payment_fixed' => 0, 'min_profit' => 0, 'min_price' => 0, 'min_margin' => 0, 'rounding' => '0.01']);
@@ -69,7 +69,7 @@ class PricingTest extends AgentTestCase
         Settings::save(['usd_rate' => null]);
         $product = $this->import();
         $this->assertNull($product->price_min);
-        $this->assertStringContainsString('Kurs', $product->problem);
+        $this->assertStringContainsString('Tečaj', $product->problem);
 
         Settings::save(['usd_rate' => 0.9]);
         app(Catalog::class)->sync($product, Suppliers::for($this->cj));

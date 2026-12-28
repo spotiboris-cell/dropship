@@ -18,11 +18,11 @@ class AdminLookTest extends TestCase
     {
         $this->actingAs($this->user('admin'));
 
-        foreach (['08:00' => 'Dobro jutro, admin', '14:00' => 'Dobar dan, admin', '21:00' => 'Dobro veče, admin'] as $time => $greeting) {
+        foreach (['08:00' => 'Dobro jutro, admin', '14:00' => 'Dobar dan, admin', '21:00' => 'Dobra večer, admin'] as $time => $greeting) {
             $this->travelTo("2026-12-23 $time:00");
             $this->get('/admin')->assertOk()->assertSee($greeting)->assertSee('css/administracija.css');
         }
-        $this->get('/admin/posjete')->assertOk()->assertDontSee('Dobro veče');
+        $this->get('/admin/posjete')->assertOk()->assertDontSee('Dobra večer');
     }
 
     public function test_product_opens_in_a_side_panel(): void

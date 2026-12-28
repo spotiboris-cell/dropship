@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Ko je u administraciji šta uradio. Tajni podaci se ovdje nikad ne upisuju. */
+/** Ko je u administraciji što uradio. Tajni podaci se ovdje nikad ne upisuju. */
 class AuditLog extends Model
 {
     public $timestamps = false;

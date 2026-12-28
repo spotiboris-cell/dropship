@@ -26,7 +26,7 @@ class ToDoStats extends StatsOverviewWidget
 
         return [
             Stat::make('Nove narudžbe', Order::where('status', OrderStatus::New)->count())->description('Treba potvrditi')->icon('lucide-bell')->url($orders(OrderStatus::New)),
-            Stat::make('Potvrđene narudžbe', Order::where('status', OrderStatus::Confirmed)->count())->description('Treba spakovati')->icon('lucide-package-check')->url($orders(OrderStatus::Confirmed)),
+            Stat::make('Potvrđene narudžbe', Order::where('status', OrderStatus::Confirmed)->count())->description('Treba zapakirati')->icon('lucide-package-check')->url($orders(OrderStatus::Confirmed)),
             Stat::make('Svi proizvodi', Product::count())->description('U katalogu')->icon('lucide-package')->url(ProductResource::getUrl()),
             Stat::make('Aktivni proizvodi', Product::active()->count())->description('Vide ih kupci')->icon('lucide-store')->url(ProductResource::getUrl('index', ['tab' => 'aktivni'])),
             Stat::make('Nema na zalihi', Product::active()->where('stock', 0)->count())->description('Ne mogu se naručiti')->icon('lucide-package-x')->url($products('no_stock')),

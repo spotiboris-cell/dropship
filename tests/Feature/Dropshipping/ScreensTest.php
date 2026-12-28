@@ -24,6 +24,7 @@ use App\Services\Dropshipping\Settings;
 use App\Services\OrderService;
 use App\Services\Payments;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
@@ -170,5 +171,25 @@ class ScreensTest extends AgentTestCase
             ->callTableAction('approve', $part->refresh());
         $this->assertSame('u_redu', $part->refresh()->status->value);
         Livewire::test(LogsPage::class)->call('show', 'administratori')->assertSee('narudžba odobrena');
+    }
+
+    /** Nove datoteke stignu na server prije klika na „Završi nadogradnju“. */
+    public function test_admin_works_before_the_database_is_upgraded(): void
+    {
+        $product = $this->product();
+        RefreshDatabaseState::$migrated = false; // Brisanje tablica prekida transakciju, pa se baza nakon testa pravi ponovo.
+        (require database_path('migrations/2026_12_28_100001_create_dropshipping_tables.php'))->down();
+        $this->actingAs($this->user('admin'));
+
+        $this->get('/admin')->assertOk();
+        $this->get('/admin/products')->assertOk();
+        $this->get('/')->assertOk();
+        $this->get("/products/$product->slug")->assertOk();
+        $this->postJson('/kosarica', ['id' => $product->id])->assertOk();
+        $this->get('/narudzba')->assertOk();
+        $this->artisan('shop:dropshipping')->assertSuccessful();
+        foreach (self::addresses() as [$address]) {
+            $this->get("/admin/agent$address")->assertRedirect('/admin');
+        }
     }
 }

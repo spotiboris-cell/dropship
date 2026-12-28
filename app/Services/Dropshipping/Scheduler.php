@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
-/** Svake minute odlučuje šta treba uraditi i dodaje poslove u red. Sam ne razgovara dugo ni s jednim servisom. */
+/** Svake minute odlučuje što treba uraditi i dodaje poslove u red. Sam ne razgovara dugo ni s jednim servisom. */
 class Scheduler
 {
     public const LAST_RUN = 'dropshipping-zadnji-rad';
@@ -61,7 +61,7 @@ class Scheduler
         $orders = app(Orders::class);
         $orders->releaseStuck();
 
-        // Narudžbe koje su ostale bez zapisa, npr. zbog prekida odmah poslije kupovine.
+        // Narudžbe koje su ostale bez zapisa, npr. zbog prekida odmah nakon kupnje.
         Order::where('created_at', '>', now()->subDays(7))->whereNotIn('status', [OrderStatus::Cancelled, OrderStatus::Returned])->doesntHave('dropshippingOrders')
             ->whereHas('items', fn ($q) => $q->whereIn('product_id', DB::table('supplier_product_variants')->whereNotNull('product_id')->select('product_id')))
             ->limit(50)->get()->each(fn (Order $order) => $orders->register($order));
@@ -77,7 +77,7 @@ class Scheduler
         $this->cancelAbandoned();
     }
 
-    /** Kartica koja nije plaćena ni poslije jednog dana ne smije dalje držati robu. */
+    /** Kartica koja nije plaćena ni nakon jednog dana ne smije dalje držati robu. */
     private function cancelAbandoned(): void
     {
         Order::where('payment_method', Payments::CARD)->whereNull('paid_at')->where('status', OrderStatus::New)->where('created_at', '<', now()->subDay())->limit(20)->get()
@@ -129,7 +129,7 @@ class Scheduler
         $this->ran(AutomationRule::SYNC_STOCK);
     }
 
-    /** Nove cijene poslije promjene kursa ili pravila. Ovo ne troši kvotu dobavljača. */
+    /** Nove cijene nakon promjene kursa ili pravila. Ovo ne troši kvotu dobavljača. */
     private function reprice(): void
     {
         if (! AutomationRule::isOn(AutomationRule::PRICING)) {
@@ -196,7 +196,7 @@ class Scheduler
         }
 
         foreach ([ProductSyncLog::class, SupplierSyncLog::class, AuditLog::class] as $log) {
-            // U dijelovima, da brisanje ne zaključa tabelu.
+            // U dijelovima, da brisanje ne zaključa tablicu.
             do {
                 $deleted = $log::where('created_at', '<', now()->subDays(config('dropshipping.keep_logs')))->limit(5000)->delete();
             } while ($deleted === 5000);

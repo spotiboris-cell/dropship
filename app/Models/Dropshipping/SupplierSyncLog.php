@@ -11,7 +11,7 @@ class SupplierSyncLog extends Model
 {
     public const TYPES = [
         'veza' => 'Veza', 'uvoz' => 'Uvoz', 'sinkronizacija' => 'Sinkronizacija', 'cijene' => 'Cijene', 'objava' => 'Objava',
-        'narudzba' => 'Narudžbe', 'ai' => 'AI', 'sistem' => 'Sistem',
+        'narudzba' => 'Narudžbe', 'ai' => 'AI', 'sistem' => 'Sustav',
     ];
 
     public const LEVELS = ['info' => 'Informacija', 'warning' => 'Upozorenje', 'error' => 'Greška'];

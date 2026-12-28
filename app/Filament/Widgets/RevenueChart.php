@@ -12,7 +12,7 @@ class RevenueChart extends PeriodChart
 
     protected ?string $heading = 'Promet';
 
-    protected ?string $description = 'Bez dostave, otkazanih i vraćenih narudžbi. Isprekidano je jednako dug period prije izabranog.';
+    protected ?string $description = 'Bez dostave, otkazanih i vraćenih narudžbi. Isprekidano je jednako dugo razdoblje prije odabranog.';
 
     protected bool $isMoney = true;
 
@@ -35,9 +35,9 @@ class RevenueChart extends PeriodChart
         return [
             'labels' => array_keys($now),
             'datasets' => [
-                $line + ['label' => 'Izabrani period', 'data' => array_values($now), 'borderColor' => config('shop.admin_color'), 'backgroundColor' => config('shop.admin_color').'14', 'pointBackgroundColor' => config('shop.admin_color'), 'fill' => true],
+                $line + ['label' => 'Odabrano razdoblje', 'data' => array_values($now), 'borderColor' => config('shop.admin_color'), 'backgroundColor' => config('shop.admin_color').'14', 'pointBackgroundColor' => config('shop.admin_color'), 'fill' => true],
                 // Mjeseci nisu jednako dugi, pa prethodni period može imati stupac više ili manje.
-                ['label' => 'Period prije toga', 'data' => array_slice(array_pad($before, count($now), 0), 0, count($now)), 'borderColor' => self::GRAY, 'backgroundColor' => self::GRAY, 'pointBackgroundColor' => self::GRAY, 'fill' => false, 'borderDash' => [4, 4], 'borderWidth' => 1.5] + $line,
+                ['label' => 'Razdoblje prije toga', 'data' => array_slice(array_pad($before, count($now), 0), 0, count($now)), 'borderColor' => self::GRAY, 'backgroundColor' => self::GRAY, 'pointBackgroundColor' => self::GRAY, 'fill' => false, 'borderDash' => [4, 4], 'borderWidth' => 1.5] + $line,
             ],
         ];
     }

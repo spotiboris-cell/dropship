@@ -21,16 +21,16 @@ class ExchangeRate
 
     public static function toShop(float $usd): float
     {
-        return $usd * (self::rate() ?? throw new RuntimeException('Kurs USD nije upisan u postavkama agenta.')) * (1 + (float) Settings::get('currency_buffer') / 100);
+        return $usd * (self::rate() ?? throw new RuntimeException('Tečaj USD nije upisan u postavkama agenta.')) * (1 + (float) Settings::get('currency_buffer') / 100);
     }
 
     /** Iznos za filter pretrage kod dobavljača. */
     public static function toUsd(float $amount): float
     {
-        return round($amount / (self::rate() ?? throw new RuntimeException('Kurs USD nije upisan u postavkama agenta.')), 2);
+        return round($amount / (self::rate() ?? throw new RuntimeException('Tečaj USD nije upisan u postavkama agenta.')), 2);
     }
 
-    /** Preuzima kurs Evropske centralne banke. Kad ne uspije, ostaje stari. */
+    /** Preuzima tečaj Europske centralne banke. Kad ne uspije, ostaje stari. */
     public static function refresh(): bool
     {
         try {
@@ -38,12 +38,12 @@ class ExchangeRate
             preg_match('/currency=[\'"]USD[\'"]\s+rate=[\'"]([\d.]+)[\'"]/', $body, $match);
             $dollars = (float) ($match[1] ?? 0);
 
-            // Kurs izvan ovih granica liči na grešku u odgovoru, a ne na promjenu tržišta.
+            // Tečaj izvan ovih granica liči na grešku u odgovoru, a ne na promjenu tržišta.
             if ($dollars < 0.5 || $dollars > 2.5) {
                 throw new RuntimeException('odgovor nema ispravan kurs.');
             }
         } catch (Throwable $e) {
-            SupplierSyncLog::write('sistem', 'Kurs USD nije preuzet: '.$e->getMessage(), 'warning');
+            SupplierSyncLog::write('sistem', 'Tečaj USD nije preuzet: '.$e->getMessage(), 'warning');
 
             return false;
         }

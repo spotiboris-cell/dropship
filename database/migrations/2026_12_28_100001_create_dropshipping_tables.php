@@ -1,12 +1,13 @@
 <?php
 
+use App\Services\Dropshipping\Module;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/** Dropshipping Agent. Postojeće tabele dobijaju samo nove kolone koje smiju ostati prazne. */
+/** Dropshipping Agent. Postojeće tablice dobivaju samo nove stupce koji smiju ostati prazni. */
 return new class extends Migration
 {
     public function up(): void
@@ -142,7 +143,7 @@ return new class extends Migration
             $table->decimal('profit', 10, 2)->nullable();
             $table->decimal('margin', 6, 2)->nullable();
             $table->boolean('is_active')->default(true);
-            // Šta je modul zadnje upisao u proizvod. Drugačija vrijednost znači da ju je neko ručno promijenio.
+            // Što je modul zadnje upisao u proizvod. Drugačija vrijednost znači da ju je netko ručno promijenio.
             $table->json('written')->nullable();
             $table->timestamps();
             $table->unique(['supplier_product_id', 'supplier_variant_id'], 'supplier_variant_unique');
@@ -269,7 +270,7 @@ return new class extends Migration
         });
 
         // Nove postavke plaćanja. Dok nisu upisane, kupci plaćaju pouzećem kao i do sada.
-        foreach (['cash_on_delivery' => ['Plaćanje pouzećem (da ili ne)', 'da'], 'bank_recipient' => ['Uplata na račun: primalac', null], 'bank_iban' => ['Uplata na račun: IBAN', null], 'bank_name' => ['Uplata na račun: banka i SWIFT', null]] as $key => [$label, $value]) {
+        foreach (['cash_on_delivery' => ['Plaćanje pouzećem (da ili ne)', 'da'], 'bank_recipient' => ['Uplata na račun: primatelj', null], 'bank_iban' => ['Uplata na račun: IBAN', null], 'bank_name' => ['Uplata na račun: banka i SWIFT', null]] as $key => [$label, $value]) {
             DB::table('settings')->insertOrIgnore(['key' => $key, 'label' => $label, 'value' => $value]);
         }
         Cache::forget('settings');
@@ -277,7 +278,7 @@ return new class extends Migration
         $now = now();
         DB::table('suppliers')->insert(['key' => 'cj', 'name' => 'CJdropshipping', 'created_at' => $now, 'updated_at' => $now]);
 
-        // Uključeno je samo ono što čuva tačnost podataka. Uvoz, AI, objavu i slanje narudžbi uključuje administrator.
+        // Uključeno je samo ono što čuva točnost podataka. Uvoz, AI, objavu i slanje narudžbi uključuje administrator.
         foreach (['cijene', 'sync_cijena', 'sync_zaliha', 'pracenje'] as $key) {
             DB::table('automation_rules')->insert(['key' => $key, 'is_enabled' => true, 'created_at' => $now, 'updated_at' => $now]);
         }
@@ -289,6 +290,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        Module::forget();
         foreach (['dropshipping_audit_logs', 'automation_rules', 'dropshipping_settings', 'supplier_sync_logs', 'product_sync_logs', 'supplier_orders', 'dropshipping_orders',
             'product_ai_optimizations', 'product_price_rules', 'supplier_product_variants', 'supplier_products', 'supplier_imports', 'supplier_categories', 'suppliers'] as $table) {
             Schema::dropIfExists($table);

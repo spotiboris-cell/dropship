@@ -7,7 +7,7 @@ use App\Services\VisitReport;
 
 class VisitorChart extends PeriodChart
 {
-    protected ?string $heading = 'Posjetioci';
+    protected ?string $heading = 'Posjetitelji';
 
     protected int|string|array $columnSpan = 'full';
 
@@ -18,6 +18,6 @@ class VisitorChart extends PeriodChart
 
     protected function getData(): array
     {
-        return $this->bars('Posjetioci', $this->period()->group((new VisitReport($this->period()))->daily()));
+        return $this->bars('Posjetitelji', $this->period()->group((new VisitReport($this->period()))->daily()));
     }
 }

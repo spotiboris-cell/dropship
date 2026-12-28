@@ -135,7 +135,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Dropshipping Agent'),
                 // Crta iznad odvaja svakodnevni posao od onoga što se rijetko mijenja.
                 NavigationGroup::make('Sadržaj')->extraSidebarAttributes(['class' => 'adm-nav-secondary']),
-                NavigationGroup::make('Podešavanja'),
+                NavigationGroup::make('Postavke'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')

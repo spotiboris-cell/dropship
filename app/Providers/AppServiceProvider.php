@@ -35,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
             'pages', Page::where('is_published', true)->orderBy('position')->get(['title', 'slug'])
         ));
         View::composer('checkout', fn ($view) => $view->with(
-            'terms', Page::where('slug', 'uslovi-kupovine')->where('is_published', true)->exists()
+            'terms', Page::where('slug', 'uvjeti-kupnje')->where('is_published', true)->exists()
         ));
     }
 }

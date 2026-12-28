@@ -104,11 +104,11 @@ class OrderResource extends Resource
                     TextEntry::make('total')->label('Iznos')->formatStateUsing(fn ($state) => Text::km($state)),
                 ]),
             ]),
-            Section::make('Historija')->columnSpanFull()->collapsed()->schema([
+            Section::make('Povijest')->columnSpanFull()->collapsed()->schema([
                 RepeatableEntry::make('history')->hiddenLabel()->columns(3)->schema([
                     TextEntry::make('to')->label('Status')->badge(),
                     TextEntry::make('created_at')->label('Kada')->dateTime('d. m. Y. H:i'),
-                    TextEntry::make('user.name')->label('Ko')->placeholder('Kupac'),
+                    TextEntry::make('user.name')->label('Tko')->placeholder('Kupac'),
                 ]),
             ]),
         ]);
@@ -165,7 +165,7 @@ class OrderResource extends Resource
             ->helperText('Otkazana i vraćena narudžba vraćaju proizvode na zalihu.');
     }
 
-    /** Vraća status koji narudžba ima poslije pokušaja. */
+    /** Vraća status koji narudžba ima nakon pokušaja. */
     public static function changeStatus(Order $order, OrderStatus|string $to, bool $notify = true): OrderStatus
     {
         try {
@@ -190,7 +190,7 @@ class OrderResource extends Resource
             ->visible(fn (Order $record) => $record->awaitsPayment() && auth()->user()->isAdmin())
             ->requiresConfirmation()
             ->modalHeading(fn (Order $record) => "Je li uplata za narudžbu $record->number stigla?")
-            ->modalDescription(fn (Order $record) => 'Provjeri u banci iznos '.Text::km($record->total).' i poziv na broj '.$record->number.'. Poslije potvrde narudžba s proizvodima dobavljača ide u obradu.')
+            ->modalDescription(fn (Order $record) => 'Provjeri u banci iznos '.Text::km($record->total).' i poziv na broj '.$record->number.'. Nakon potvrde narudžba s proizvodima dobavljača ide u obradu.')
             ->modalSubmitActionLabel('Uplata je stigla')
             ->action(function (Order $record) {
                 app(Payments::class)->markPaid($record, auth()->id());

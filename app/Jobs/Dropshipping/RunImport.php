@@ -6,7 +6,7 @@ use App\Models\Dropshipping\SupplierImport;
 use App\Services\Dropshipping\Importer;
 use Throwable;
 
-/** Jedna stranica uvoza. Poslije nje se u red dodaje sljedeća. */
+/** Jedna stranica uvoza. Nakon nje se u red dodaje sljedeća. */
 class RunImport extends SupplierJob
 {
     public function __construct(public int $importId)

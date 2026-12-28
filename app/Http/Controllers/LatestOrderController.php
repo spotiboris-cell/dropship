@@ -24,7 +24,7 @@ class LatestOrderController extends Controller
         $test = Cache::get(self::testKey($request->user()->id));
 
         if (! $order || ($test && $order->created_at->timestamp < $test)) {
-            return response()->json(['title' => 'Obavještenja rade', 'body' => 'Ovako će izgledati kad stigne nova narudžba.', 'tag' => 'proba', 'url' => '/admin/orders']);
+            return response()->json(['title' => 'Obavijesti rade', 'body' => 'Ovako će izgledati kad stigne nova narudžba.', 'tag' => 'proba', 'url' => '/admin/orders']);
         }
 
         return response()->json([
