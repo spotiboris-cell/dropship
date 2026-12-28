@@ -24,7 +24,7 @@ class Shop
 
     public static function deliveryTime(): string
     {
-        return (string) Setting::get('delivery_time', '24 do 48 sati');
+        return (string) Setting::get('delivery_time', 'najviše 30 dana');
     }
 
     public static function phone(): string

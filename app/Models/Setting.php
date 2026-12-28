@@ -22,7 +22,7 @@ class Setting extends Model
     private const DEFAULTS = [
         'delivery_fee' => ['Cijena dostave (€)', '6'],
         'free_delivery_over' => ['Besplatna dostava preko (€)', '75'],
-        'delivery_time' => ['Rok dostave', '24 do 48 sati'],
+        'delivery_time' => ['Rok dostave', 'najviše 30 dana'],
         'return_days' => ['Rok za povrat (dana)', '14'],
         'phone' => ['Telefon', null],
         'hours' => ['Radno vrijeme', null],

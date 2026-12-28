@@ -44,7 +44,7 @@
                 @else
                     <a href="{{ \App\Support\Shop::phoneLink() }}" class="btn min-h-15 bg-ink text-lg"><x-sign name="phone" size="20" />Pitaj kada stiže</a>
                 @endif
-                <p class="text-muted">Stiže za {{ $delivery ?? \App\Support\Shop::deliveryTime().' radnim danom' }}{{ $payment === '' ? '' : ', plaćaš '.($payment === 'pouzećem' ? 'kuriru' : $payment) }}. Dostava je {{ Text::shortKm(\App\Support\Shop::deliveryFee()) }}, a preko {{ Text::shortKm(\App\Support\Shop::freeDeliveryOver()) }} besplatna.</p>
+                <p class="text-muted">{{ $delivery ?? 'Stiže za '.\App\Support\Shop::deliveryTime() }}{{ $payment === '' ? '' : ', plaćaš '.($payment === 'pouzećem' ? 'kuriru' : $payment) }}. Dostava je {{ Text::shortKm(\App\Support\Shop::deliveryFee()) }}, a preko {{ Text::shortKm(\App\Support\Shop::freeDeliveryOver()) }} besplatna.</p>
             </div>
         </div>
         <section class="section">

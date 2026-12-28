@@ -31,9 +31,9 @@ class ProductController extends Controller
 
         return match (true) {
             $source === null => null,
-            $source->delivery_days_max === null => 'rok koji javljamo poslije narudžbe',
-            $source->delivery_days_min === $source->delivery_days_max => "$source->delivery_days_max dana",
-            default => "$source->delivery_days_min do $source->delivery_days_max dana",
+            $source->delivery_days_max === null => 'Rok dostave javljamo poslije narudžbe',
+            $source->delivery_days_min === $source->delivery_days_max => "Dostava traje $source->delivery_days_max dana od slanja paketa",
+            default => "Dostava traje $source->delivery_days_min do $source->delivery_days_max dana od slanja paketa",
         };
     }
 }

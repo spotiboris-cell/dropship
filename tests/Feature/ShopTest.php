@@ -26,6 +26,17 @@ class ShopTest extends TestCase
         $this->get('/kategorije/laptop/ne-postoji')->assertNotFound();
     }
 
+    public function test_no_page_promises_fast_delivery(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $product = $this->product();
+
+        foreach (['/', "/products/$product->slug", '/info/dostava', '/info/uvjeti-kupnje', '/info/o-nama'] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('isti dan')->assertDontSee('24 do 48')->assertDontSee('brzo stiže')->assertDontSee('brzom poštom');
+        }
+        $this->get('/info/dostava')->assertSee('najkasnije 30 dana')->assertSee('iz Kine');
+    }
+
     public function test_loading_sign_is_hidden_until_something_loads(): void
     {
         $product = $this->product();
