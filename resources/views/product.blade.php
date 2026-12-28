@@ -3,7 +3,7 @@
     $schema = [
         '@context' => 'https://schema.org', '@type' => 'Product', 'name' => $product->name, 'sku' => $product->sku,
         'description' => $product->description, 'image' => $product->images->map(fn ($i) => url($i->url()))->all(),
-        'offers' => ['@type' => 'Offer', 'url' => $product->url(), 'priceCurrency' => 'BAM', 'price' => $product->currentPrice(), 'availability' => 'https://schema.org/'.($product->isAvailable() ? 'InStock' : 'OutOfStock')],
+        'offers' => ['@type' => 'Offer', 'url' => $product->url(), 'priceCurrency' => config('shop.currency'), 'price' => $product->currentPrice(), 'availability' => 'https://schema.org/'.($product->isAvailable() ? 'InStock' : 'OutOfStock')],
     ];
 @endphp
 <x-layout :title="$product->seo_title ?: $product->name" :description="$product->seo_description ?: $product->name.'. '.Text::km($product->currentPrice()).'. '.$product->description" :image="$product->imageUrl()">

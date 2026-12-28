@@ -11,6 +11,7 @@ use App\Http\Controllers\LabelController;
 use App\Http\Controllers\LatestOrderController;
 use App\Support\Palette;
 use App\Support\Shop;
+use Filament\Actions\Action;
 use Filament\Actions\View\ActionsIconAlias;
 use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
@@ -24,6 +25,7 @@ use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
 use Filament\Support\View\SupportIconAlias;
+use Filament\Tables\Table;
 use Filament\Tables\View\TablesIconAlias;
 use Filament\View\PanelsIconAlias;
 use Filament\View\PanelsRenderHook;
@@ -81,6 +83,18 @@ class AdminPanelProvider extends PanelProvider
         NotificationsIconAlias::NOTIFICATION_DANGER => 'lucide-circle-x',
         NotificationsIconAlias::NOTIFICATION_INFO => 'lucide-info',
     ];
+
+    /** Zajednička pravila za sve tabele u administraciji. */
+    public function boot(): void
+    {
+        Table::configureUsing(fn (Table $table) => $table
+            ->stackedOnMobile()
+            ->paginationPageOptions([10, 25, 50, 100])
+            ->defaultPaginationPageOption(25)
+            ->extremePaginationLinks()
+            ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filteri')->color('gray')
+                ->extraAttributes(fn () => $table->getActiveFiltersCount() ? [] : ['class' => 'adm-no-badge'])));
+    }
 
     public function panel(Panel $panel): Panel
     {

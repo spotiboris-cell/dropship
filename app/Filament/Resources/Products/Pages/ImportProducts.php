@@ -146,7 +146,7 @@ class ImportProducts extends Page
             // Prvo novi i oni s upozorenjem, jer se tu najlakše potkrade greška.
             'rows' => $items->sortBy(fn ($item) => $item['product'] ? ($item['warnings'] ? 1 : 2) : 0)->take(self::PREVIEW)->map(fn ($item) => [
                 'title' => $item['product'] ? "{$item['product']->sku}  {$item['product']->name}" : 'NOVI: '.$item['data']['name'].', '.Text::km($item['data']['price']),
-                'changes' => collect($item['changes'])->map(fn ($change, $key) => ProductExport::COLUMNS[$key][0].': '.$this->show($key, $change[0]).' → '.$this->show($key, $change[1]))->values()->all(),
+                'changes' => collect($item['changes'])->map(fn ($change, $key) => ProductExport::title($key).': '.$this->show($key, $change[0]).' → '.$this->show($key, $change[1]))->values()->all(),
                 'warnings' => $item['warnings'],
             ])->values()->all(),
         ];

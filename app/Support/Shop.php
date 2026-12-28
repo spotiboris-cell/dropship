@@ -56,8 +56,19 @@ class Shop
         return $isShop ? "https://olx.ba/shops/$m[1]/aktivni" : null;
     }
 
+    public static function dialCode(): string
+    {
+        return config('shop.country') === 'HR' ? '385' : '387';
+    }
+
+    /** Država u rečenici „dostava u cijeloj …“. */
+    public static function countryName(): string
+    {
+        return config('shop.country') === 'HR' ? 'Hrvatskoj' : 'BiH';
+    }
+
     public static function phoneLink(): string
     {
-        return 'tel:+387'.ltrim(preg_replace('/\D/', '', self::phone()), '0');
+        return 'tel:+'.self::dialCode().ltrim(preg_replace('/\D/', '', self::phone()), '0');
     }
 }

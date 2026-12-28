@@ -149,10 +149,6 @@ class OrderResource extends Resource
                             : Notification::make()->danger()->persistent()->title('Nije promijenjeno: '.$failed->implode(', '))->body('Na zalihi nema dovoljno proizvoda.')->send();
                     })->deselectRecordsAfterCompletion(),
             ])
-            ->stackedOnMobile()
-            ->paginationPageOptions([10, 25, 50, 100])
-            ->defaultPaginationPageOption(25)
-            ->extremePaginationLinks()
             ->emptyStateHeading('Nema narudžbi')
             ->emptyStateDescription('Nove narudžbe se pojavljuju ovdje čim ih kupci pošalju.')
             ->defaultSort('id', 'desc');

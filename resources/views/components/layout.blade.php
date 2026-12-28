@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ? $title.' | '.\App\Support\Shop::name() : \App\Support\Shop::name() }}</title>
-    <meta name="description" content="{{ $description ?? \App\Support\Shop::name().'. Dostava u cijeloj BiH, plaćanje pouzećem.' }}">
+    <meta name="description" content="{{ $description ?? \App\Support\Shop::name().'. Dostava u cijeloj '.\App\Support\Shop::countryName().', plaćanje pouzećem.' }}">
     @if ($noindex)<meta name="robots" content="noindex">@endif
     <link rel="canonical" href="{{ url()->current() }}{{ (int) request('page') > 1 ? '?page='.(int) request('page') : '' }}">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
