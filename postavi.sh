@@ -40,7 +40,7 @@ nedostaje() {
         exit 1
     fi
     if [ -z "$IZABRAN" ]; then
-        echo 'GREŠKA: nijedna verzija PHP-a nema sve potrebne dodatke. Zamoli podršku hostinga da ih uključi.'
+        echo 'GREŠKA: nijedna verzija PHP-a nema sve potrebne dodatke. U cPanelu otvori Select PHP Version, izaberi 8.4 i na kartici Extensions uključi dodatke koji nedostaju za /opt/alt/php84. Ako toga nema, zamoli podršku hostinga.'
         exit 1
     fi
     echo "PHP: $IZABRAN ($("$IZABRAN" -r 'echo PHP_VERSION;'))"
