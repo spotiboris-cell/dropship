@@ -1,0 +1,42 @@
+<?php
+
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ManifestController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\VisitController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', HomeController::class)->name('home');
+Route::get('/kategorije', [CategoryController::class, 'index'])->name('categories');
+Route::get('/kategorije/{main}/{sub?}', [CategoryController::class, 'show'])->name('category');
+Route::get('/products/{slug}', [ProductController::class, 'show'])->name('product');
+Route::get('/akcije', [PageController::class, 'sale'])->name('sale');
+
+Route::get('/pretraga', [SearchController::class, 'index'])->name('search');
+Route::middleware('throttle:120,1,pretraga')->group(function () {
+    Route::get('/pretraga/prijedlozi', [SearchController::class, 'suggest'])->name('search.suggest');
+});
+
+Route::get('/korpa', [CartController::class, 'show'])->name('cart');
+Route::post('/korpa', [CartController::class, 'add'])->name('cart.add');
+Route::patch('/korpa', [CartController::class, 'update'])->name('cart.update');
+
+Route::get('/narudzba', [CheckoutController::class, 'show'])->name('checkout');
+Route::post('/narudzba', [CheckoutController::class, 'store'])->middleware('throttle:20,1,narudzba')->name('checkout.store');
+Route::get('/narudzba/{token}', [CheckoutController::class, 'done'])->whereUuid('token')->name('checkout.done');
+
+Route::post('/posjeta', VisitController::class)->middleware('throttle:60,1,posjeta')->name('visit');
+
+Route::get('/info/{slug}', [PageController::class, 'show'])->name('page');
+Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
+
+Route::get('/robots.txt', fn () => response("User-agent: *\nDisallow:\n\nSitemap: ".route('sitemap')."\n")->header('Content-Type', 'text/plain'))->name('robots');
+// Podaci za administraciju kao aplikaciju na telefonu.
+Route::get('/admin.webmanifest', ManifestController::class)->name('manifest');
+
+Route::fallback([PageController::class, 'fallback']);

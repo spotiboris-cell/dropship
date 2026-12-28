@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Filament\Resources\Settings;
+
+use App\Filament\Concerns\AdminOnly;
+use App\Filament\Resources\Settings\Pages\ManageSettings;
+use App\Models\Setting;
+use App\Support\Shop;
+use BackedEnum;
+use Closure;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use UnitEnum;
+
+class SettingResource extends Resource
+{
+    use AdminOnly;
+
+    protected static ?string $model = Setting::class;
+
+    protected static ?string $modelLabel = 'postavka';
+
+    protected static ?string $pluralModelLabel = 'Postavke trgovine';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Podešavanja';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            TextInput::make('value')->label(fn (Setting $record) => $record->label)->required(fn (Setting $record) => ! in_array($record->key, Setting::OPTIONAL))->maxLength(fn (Setting $record) => $record->key === 'order_email' ? 1000 : 190)->columnSpanFull()
+                ->helperText(fn (Setting $record) => match ($record->key) {
+                    'order_email' => 'Za više primalaca odvoji adrese zarezom, najviše 10.',
+                    'olx_shop' => 'Npr. https://olx.ba/shops/naziv. Kad je upisana, u meniju se pojavi OLX oglasi.',
+                    default => null,
+                })
+                ->rules(fn (Setting $record) => match ($record->key) {
+                    'delivery_fee', 'free_delivery_over' => ['numeric', 'min:0', 'max:10000'],
+                    'return_days' => ['integer', 'min:14', 'max:365'],
+                    'jib' => ['digits:13'],
+                    'pdv' => ['digits:12'],
+                    'order_email' => [function (string $attribute, mixed $value, Closure $fail) {
+                        $emails = Shop::orderEmails((string) $value);
+                        $wrong = array_filter($emails, fn (string $email) => ! filter_var($email, FILTER_VALIDATE_EMAIL));
+
+                        if ($wrong !== []) {
+                            $fail('Ova adresa nije ispravna: '.implode(', ', $wrong));
+                        } elseif (count($emails) < 1 || count($emails) > 10) {
+                            $fail('Upiši od 1 do 10 adresa.');
+                        }
+                    }],
+                    'email' => ['email'],
+                    'olx_shop' => [function (string $attribute, mixed $value, Closure $fail) {
+                        if (Shop::olxAddress((string) $value) === null) {
+                            $fail('Adresa treba izgledati ovako: https://olx.ba/shops/naziv');
+                        }
+                    }],
+                    default => [],
+                }),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('label')->label('Postavka'),
+                TextColumn::make('value')->label('Vrijednost')->placeholder('Nije upisano')->wrap(),
+            ])
+            ->paginated(false)
+            ->recordActions([EditAction::make()]);
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => ManageSettings::route('/')];
+    }
+}

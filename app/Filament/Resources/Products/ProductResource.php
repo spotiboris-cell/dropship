@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Filament\Resources\Products;
+
+use App\Enums\ProductStatus;
+use App\Filament\Resources\Products\Pages\CreateProduct;
+use App\Filament\Resources\Products\Pages\EditProduct;
+use App\Filament\Resources\Products\Pages\ImportProducts;
+use App\Filament\Resources\Products\Pages\ListProducts;
+use App\Models\Category;
+use App\Models\Label;
+use App\Models\Product;
+use BackedEnum;
+use Filament\Actions\BulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\TextInputColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use UnitEnum;
+
+class ProductResource extends Resource
+{
+    protected static ?string $model = Product::class;
+
+    protected static ?string $modelLabel = 'proizvod';
+
+    protected static ?string $pluralModelLabel = 'Proizvodi';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Katalog';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
+
+    protected static ?string $recordTitleAttribute = 'name';
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            Section::make('Osnovno')->columns(2)->columnSpanFull()->schema([
+                TextInput::make('name')->label('Naziv')->required()->maxLength(250)->columnSpanFull(),
+                TextInput::make('slug')->label('Adresa (slug)')->required()->alphaDash()->unique()->maxLength(250),
+                TextInput::make('sku')->label('Šifra')->required()->unique()->maxLength(50),
+                Select::make('brand_id')->label('Marka')->relationship('brand', 'name')->searchable()->preload(),
+                Select::make('category_id')->label('Kategorija')->required()->searchable()
+                    ->options(fn () => self::categoryOptions()),
+                Textarea::make('description')->label('Opis')->rows(4)->columnSpanFull(),
+            ]),
+            Section::make('Prodaja')->columns(2)->columnSpanFull()->schema([
+                TextInput::make('price')->label('Cijena (KM)')->numeric()->minValue(0)->maxValue(99999)->required()
+                    ->helperText('Proizvod s cijenom 0 ostaje skriven.'),
+                TextInput::make('sale_price')->label('Akcijska cijena (KM)')->numeric()->minValue(0.01)->lt('price')
+                    ->helperText('Ostavi prazno ako nije na akciji.'),
+                TextInput::make('stock')->label('Zaliha')->integer()->minValue(0)->maxValue(100000)->default(config('shop.default_stock'))->required()
+                    ->hiddenOn('edit'),
+                TextInput::make('warranty_months')->label('Garancija (mjeseci)')->integer()->minValue(0)->maxValue(120)->default(config('shop.default_warranty_months'))->required(),
+                Select::make('status')->label('Status')->options(ProductStatus::class)->default(ProductStatus::Active)->required(),
+                Select::make('labels')->label('Oznake u trgovini')->relationship('labels', 'name')->multiple()->preload(),
+            ]),
+            Section::make('Fotografije')->columnSpanFull()->schema([
+                Repeater::make('images')->hiddenLabel()->relationship()->orderColumn('position')->defaultItems(0)->grid(3)
+                    ->addActionLabel('Dodaj fotografiju')->schema([
+                        FileUpload::make('path')->hiddenLabel()->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->disk('public')->directory('proizvodi')->maxSize(4096)->required(),
+                    ]),
+            ]),
+            Section::make('Oznake i modeli')->columnSpanFull()->collapsed()->schema([
+                Repeater::make('codes')->hiddenLabel()->relationship()->defaultItems(0)->grid(3)->addActionLabel('Dodaj oznaku')
+                    ->schema([TextInput::make('code')->label('Oznaka')->required()->distinct()->maxLength(100)]),
+            ]),
+            Section::make('Google i interne bilješke')->columns(2)->columnSpanFull()->collapsed()->schema([
+                TextInput::make('seo_title')->label('Naslov za Google')->maxLength(190),
+                TextInput::make('seo_description')->label('Opis za Google')->maxLength(190),
+                Textarea::make('review_note')->label('Za provjeru (kupci ne vide)')->columnSpanFull(),
+            ]),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('mainImage'))
+            ->columns([
+                ImageColumn::make('mainImage.path')->label('')->disk('public')->imageSize(48),
+                TextColumn::make('name')->label('Naziv')->searchable(['name', 'sku'])->sortable()->wrap()->extraAttributes(['style' => 'min-width: 16rem'])->description(fn (Product $record) => $record->sku),
+                TextInputColumn::make('price')->label('Cijena (KM)')->rules(fn (Product $record) => ['required', 'numeric', 'max:99999', 'min:'.($record->sale_price !== null ? $record->sale_price + 0.01 : 0)])->sortable(),
+                TextInputColumn::make('sale_price')->label('Akcija (KM)')->rules(fn (Product $record) => ['nullable', 'numeric', 'min:0.01', 'lt:'.$record->price]),
+                TextInputColumn::make('stock')->label('Zaliha')->rules(['required', 'integer', 'min:0', 'max:100000'])->sortable()
+                    ->updateStateUsing(function (Product $record, $state) {
+                        $record->setStock((int) $state, auth()->id());
+
+                        return $record->stock;
+                    }),
+                TextColumn::make('status')->label('Status')->badge(),
+                TextColumn::make('review_note')->label('Za provjeru')->wrap()->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filters([
+                SelectFilter::make('status')->label('Status')->options(ProductStatus::class),
+                SelectFilter::make('category')->label('Kategorija')->searchable()->options(fn () => self::categoryOptions())
+                    ->query(fn (Builder $query, array $data) => $query->when($data['value'], fn ($q, $id) => $q->whereHas('categories', fn ($q) => $q->whereKey($id)))),
+                SelectFilter::make('brand')->label('Marka')->relationship('brand', 'name')->searchable()->preload(),
+                Filter::make('no_price')->label('Bez cijene')->query(fn (Builder $query) => $query->where('price', '<=', 0)),
+                Filter::make('review')->label('Za provjeru')->query(fn (Builder $query) => $query->whereNotNull('review_note')),
+                Filter::make('no_photo')->label('Bez fotografije')->query(fn (Builder $query) => $query->doesntHave('images')),
+                Filter::make('no_stock')->label('Nema na zalihi')->query(fn (Builder $query) => $query->where('stock', 0)),
+                Filter::make('sale')->label('Na akciji')->query(fn (Builder $query) => $query->onSale()),
+            ])
+            ->recordActions([EditAction::make()])
+            ->toolbarActions([
+                BulkAction::make('show')->label('Prikaži u trgovini')->action(fn (Collection $records) => $records->each->update(['status' => ProductStatus::Active]))->deselectRecordsAfterCompletion(),
+                BulkAction::make('hide')->label('Sakrij')->requiresConfirmation()->action(fn (Collection $records) => $records->each->update(['status' => ProductStatus::Hidden]))->deselectRecordsAfterCompletion(),
+                BulkAction::make('feature')->label('Istakni na početnoj')->action(function (Collection $records) {
+                    Label::firstOrCreate(['slug' => 'istaknuto'], ['name' => 'Istaknuto'])->products()->syncWithoutDetaching($records->modelKeys());
+                })->deselectRecordsAfterCompletion(),
+            ])
+            ->defaultSort('id', 'desc');
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListProducts::route('/'),
+            'import' => ImportProducts::route('/import'),
+            'create' => CreateProduct::route('/create'),
+            'edit' => EditProduct::route('/{record}/edit'),
+        ];
+    }
+
+    /** @return array<int, string> */
+    public static function categoryOptions(): array
+    {
+        return Category::with('parent')->get()
+            ->mapWithKeys(fn ($c) => [$c->id => $c->parent ? "{$c->parent->name}: $c->name" : $c->name])->sort()->all();
+    }
+}

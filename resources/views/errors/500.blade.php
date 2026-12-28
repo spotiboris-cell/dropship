@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nešto je zapelo kod nas.</title></head>
+<body style="margin:0;padding:12vh 24px;font-family:system-ui,sans-serif;color:#22262b">
+<p style="font-size:20px;font-weight:700">{{ config('app.name') }}</p>
+<h1 style="font-size:40px;line-height:1.1">Nešto je zapelo kod nas.</h1>
+<p style="font-size:18px">Pokušaj ponovo za nekoliko minuta.</p>
+</body>
+</html>
