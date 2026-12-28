@@ -1,0 +1,9 @@
+# Ovdje su samo slike. PHP se iz ove mape ne smije izvršavati.
+<FilesMatch "\.(php|phtml|phar|php\d|cgi|pl|py|sh)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Deny from all
+    </IfModule>
+</FilesMatch>

@@ -1,0 +1,29 @@
+{
+  "resources/css/app.css": {
+    "file": "assets/app-Dn9VQl8d.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "assets": [
+      "assets/host-grotesk-latin-ext-B8jkyusk.woff2",
+      "assets/host-grotesk-latin-CBa0fl4q.woff2"
+    ]
+  },
+  "resources/fonts/host-grotesk-latin-ext.woff2": {
+    "file": "assets/host-grotesk-latin-ext-B8jkyusk.woff2",
+    "src": "resources/fonts/host-grotesk-latin-ext.woff2"
+  },
+  "resources/fonts/host-grotesk-latin.woff2": {
+    "file": "assets/host-grotesk-latin-CBa0fl4q.woff2",
+    "src": "resources/fonts/host-grotesk-latin.woff2"
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-tyIDjsbt.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  }
+}
