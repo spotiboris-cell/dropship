@@ -250,4 +250,22 @@ class OrdersTest extends AgentTestCase
         app(OrderService::class)->place(['name' => 'K', 'phone' => '1', 'email' => null, 'address' => 'U', 'postal_code' => '10000', 'city' => 'Z'], [$product->id => 1], (string) Str::uuid());
         $this->assertSame(0, DropshippingOrder::count());
     }
+
+    public function test_import_tax_is_prepaid_and_expensive_imports_wait_for_review(): void
+    {
+        $this->automate();
+        $order = $this->order();
+        $this->part()->update(['ship_from' => 'CN']);
+        app(Payments::class)->markPaid($order);
+        $this->work();
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/createOrderV2') && $r['fromCountryCode'] === 'CN' && $r['iossType'] === 3);
+
+        $second = $this->order();
+        $part = $second->dropshippingOrders()->sole();
+        $part->update(['ship_from' => 'CN', 'revenue' => 200]);
+        app(Payments::class)->markPaid($second);
+        $this->work();
+        $this->assertSame([State::Failed, 1], [$part->refresh()->status, $this->created()]);
+        $this->assertStringContainsString('150 €', $part->problem);
+    }
 }

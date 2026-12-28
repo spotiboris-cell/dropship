@@ -90,4 +90,15 @@ class CjAdapterTest extends AgentTestCase
         $api->product('CJSB1001');
         Http::assertSent(fn (Request $r) => str_contains($r->url(), 'productSku=CJSB1001'));
     }
+
+    /** Potpis iz službene CJ dokumentacije (Start > Webhook, primjer 6). */
+    public function test_webhook_signature_matches_the_official_example(): void
+    {
+        $this->cj->saveSecrets(['open_id' => '123']);
+        $body = '{"messageId":"123111","messageType":"INSERT","params":"123","type":"PRODUCT"}';
+        $request = fn (string $sign) => \Illuminate\Http\Request::create('/poruke/dobavljac/cj', 'POST', server: ['HTTP_SIGN' => $sign, 'CONTENT_TYPE' => 'application/json'], content: $body);
+
+        $this->assertSame(['products' => []], Suppliers::for($this->cj)->readWebhook($request('AHxoGFMoS/4mZfJ5vFes5//Pz2QibFQhh3GlrTtnWpk=')));
+        $this->assertNull(Suppliers::for($this->cj)->readWebhook($request('AHxoGFMoS/4mZfJ5vFes5//Pz2QibFQhh3GlrTtnWpl=')));
+    }
 }

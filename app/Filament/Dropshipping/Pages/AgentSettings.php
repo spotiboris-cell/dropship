@@ -44,7 +44,7 @@ class AgentSettings extends Page
 
     protected function settingKeys(): array
     {
-        return ['country', 'max_images', 'max_variants', 'require_payment', 'sandbox', 'pay_from_balance', 'max_cost_increase', 'notify_customer', 'ai_model', 'ai_daily_limit'];
+        return ['country', 'max_images', 'max_variants', 'require_payment', 'sandbox', 'pay_from_balance', 'max_cost_increase', 'notify_customer', 'prepay_import_tax', 'ai_model', 'ai_daily_limit'];
     }
 
     protected function getViewData(): array
@@ -77,6 +77,7 @@ class AgentSettings extends Page
                 Toggle::make('require_payment')->label('Šalji samo plaćene narudžbe')->helperText('Preporučeno: dobavljač naplaćuje odmah, a robu ne naplaćuje od kupca.'),
                 Toggle::make('pay_from_balance')->label('Plati dobavljaču iz CJ salda')->helperText('Kad je isključeno, narudžbu plaćaš na CJ stranici.'),
                 Toggle::make('notify_customer')->label('Pošalji kupcu broj za praćenje'),
+                Toggle::make('prepay_import_tax')->label('Plati uvozni PDV unaprijed (IOSS)')->helperText('Za robu izvan EU do 150 €. Kad je isključeno, kupac plaća PDV pri preuzimanju. Dogovori s knjigovođom.'),
                 TextInput::make('max_cost_increase')->label('Dozvoljeni rast nabavne cijene')->numeric()->minValue(0)->maxValue(100)->required()->suffix('%')->helperText('Ako cijena poraste više, narudžba čeka tvoj pregled.'),
                 Select::make('country')->label('Država dostave')->options(collect(config('dropshipping.eu'))->mapWithKeys(fn (string $code) => [$code => \Locale::getDisplayRegion("-$code", 'hr') ?: $code])->sort()->all())->searchable()->required(),
             ]),

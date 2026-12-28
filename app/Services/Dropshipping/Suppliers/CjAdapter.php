@@ -19,6 +19,8 @@ class CjAdapter implements SupplierAdapter
 {
     private const OK = 200;
 
+    private const BAD_KEY = 1600005;
+
     private const BAD_TOKEN = [1600001, 1600002, 1600003];
 
     /** Privremene greške: sustav zauzet, previše zahtjeva, isteklo čekanje, skladišta nedostupna. */
@@ -219,6 +221,8 @@ class CjAdapter implements SupplierAdapter
             'remark' => $order['note'],
             'logisticName' => $order['method'],
             'fromCountryCode' => $order['from'],
+            // 1 = kupac plaća uvozni PDV pri preuzimanju, 3 = PDV se plaća unaprijed preko CJ-ovog IOSS broja.
+            'iossType' => $order['prepay_tax'] === null ? null : ($order['prepay_tax'] ? 3 : 1),
         ], fn ($value) => filled($value)) + [
             'payType' => $order['pay'] ? 2 : 3,
             'isSandbox' => $order['sandbox'] ? 1 : 0,
@@ -336,6 +340,9 @@ class CjAdapter implements SupplierAdapter
         return Cache::lock('cj-token', 30)->block(20, function () {
             $this->quota->spend(0, true);
             $answer = $this->attempt(fn () => $this->http()->post($this->url('/authentication/getAccessToken'), ['apiKey' => $this->key()]));
+            if ((int) $answer['code'] === self::BAD_KEY) {
+                throw new SupplierException('CJ ne prihvaća ovaj API ključ. Provjeri je li kopiran cijeli.', self::BAD_KEY);
+            }
             $data = $this->unwrap($answer);
 
             if (blank($data['accessToken'] ?? null)) {

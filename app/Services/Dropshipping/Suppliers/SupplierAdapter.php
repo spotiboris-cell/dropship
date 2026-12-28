@@ -55,7 +55,9 @@ interface SupplierAdapter
     /**
      * Mora biti sigurno za ponavljanje: isti broj narudžbe nikad ne pravi drugu narudžbu.
      *
-     * @param  array{number: string, name: string, phone: string, email: ?string, address: string, city: string, postal_code: string, country: string, country_name: string, from: string, method: string, note: ?string, sandbox: bool, pay: bool, amount: float}  $order
+     * prepay_tax: true plaća uvozni PDV unaprijed, false ga ostavlja kupcu, null kad pošiljka ne prolazi carinu.
+     *
+     * @param  array{number: string, name: string, phone: string, email: ?string, address: string, city: string, postal_code: string, country: string, country_name: string, from: string, method: string, note: ?string, sandbox: bool, pay: bool, amount: float, prepay_tax: ?bool}  $order
      * @param  array<int, array{variant_id: string, sku: string, quantity: int, line_id: string}>  $lines
      * @return array{id: string, amount: ?float, is_paid: bool, message: ?string}
      */

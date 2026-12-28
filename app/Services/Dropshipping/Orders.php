@@ -41,6 +41,9 @@ class Orders
     /** Broj zahtjeva kod CJ-a već pripada otkazanoj ili poslanoj narudžbi. */
     private const NUMBER_TAKEN = 1603003;
 
+    /** Do ove vrijednosti robe, bez PDV-a, uvozni PDV se može platiti unaprijed (IOSS). */
+    private const PREPAID_TAX_LIMIT = 150;
+
     /** Prepoznaje proizvode dobavljača u narudžbi. Može se pozvati više puta. */
     public function register(Order $order): void
     {
@@ -314,6 +317,10 @@ class Orders
         $limit = 1 + (float) Settings::get('max_cost_increase') / 100;
         $products = [];
 
+        if ($this->isImport($part) && Settings::get('prepay_import_tax') && $part->revenue / (1 + Settings::get('vat_percent') / 100) > self::PREPAID_TAX_LIMIT) {
+            throw new SupplierException('Pošiljka izvan EU vrijedi više od 150 € bez PDV-a, pa bi kupac plaćao uvozni PDV i carinu pri preuzimanju. Dogovori se s kupcem i dobavljačem, pa narudžbu napravi na stranici dobavljača i ovdje upiši njen broj.');
+        }
+
         foreach ($part->lines as $line) {
             $product = $products[$line['product_id']] ??= $api->product($line['product_id']);
             $variant = collect($product['variants'])->firstWhere('id', $line['variant_id']);
@@ -339,6 +346,12 @@ class Orders
         return $option ?? throw new SupplierException('Dobavljač ne nudi dostavu na ovu adresu u dozvoljenom roku.');
     }
 
+    /** Roba iz skladišta izvan EU prolazi carinu. */
+    private function isImport(DropshippingOrder $part): bool
+    {
+        return ! in_array($part->ship_from, config('dropshipping.eu'), true) && in_array(Settings::get('country'), config('dropshipping.eu'), true);
+    }
+
     private function address(DropshippingOrder $part, SupplierOrder $request): array
     {
         $order = $part->order;
@@ -349,6 +362,7 @@ class Orders
             'country' => Settings::get('country'), 'country_name' => \Locale::getDisplayRegion('-'.Settings::get('country'), 'en'),
             'from' => $part->ship_from, 'method' => $request->shipping_method, 'note' => $order->note,
             'sandbox' => $request->is_sandbox, 'pay' => (bool) Settings::get('pay_from_balance'), 'amount' => (float) $part->expected_cost,
+            'prepay_tax' => $this->isImport($part) ? (bool) Settings::get('prepay_import_tax') : null,
         ];
     }
 

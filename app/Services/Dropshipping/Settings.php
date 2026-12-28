@@ -54,6 +54,7 @@ class Settings
         'sandbox' => true,
         'max_cost_increase' => 10.0,
         'notify_customer' => true,
+        'prepay_import_tax' => true,
 
         // AI
         'ai_model' => 'claude-opus-5-6',
