@@ -114,11 +114,13 @@ class PaymentTest extends TestCase
     public function test_terms_describe_only_the_available_payment_methods(): void
     {
         $page = new Page(['body' => PageText::prepared('uvjeti-kupnje')]);
-        $this->assertStringContainsString('Kartice i plaćanje unaprijed ne primamo', PageText::html($page));
-
-        config(['shop.stripe.secret' => 'sk_test_x']);
-        $this->assertStringContainsString('Karticom plaćaš na zaštićenoj stranici', $html = PageText::html($page));
-        $this->assertStringNotContainsString('uplate na račun', $html);
+        $html = PageText::html($page);
+        $this->assertStringContainsString('Karticom plaćaš na zaštićenoj stranici', $html);
+        $this->assertStringContainsString('uplate na račun', $html);
         $this->assertStringNotContainsString('{', $html);
+
+        config(['shop.stripe.secret' => null]);
+        Setting::where('key', 'bank_iban')->first()->update(['value' => null]);
+        $this->assertStringContainsString('Kartice i plaćanje unaprijed ne primamo', PageText::html($page));
     }
 }
