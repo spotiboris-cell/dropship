@@ -39,10 +39,10 @@ class CjAdapterTest extends AgentTestCase
 
     public function test_failed_connection_is_shown_without_secrets(): void
     {
-        $this->cjAnswers['/authentication/getAccessToken'] = $this->cjError(1600005, 'Apikey is wrong');
+        $this->cjAnswers['/authentication/getAccessToken'] = $this->cjError(1600005, 'ne prihvaća ovaj API ključ');
 
         $this->assertFalse(Suppliers::check($this->cj));
-        $this->assertStringContainsString('Apikey is wrong', $this->cj->refresh()->status_message);
+        $this->assertStringContainsString('ne prihvaća ovaj API ključ', $this->cj->refresh()->status_message);
         $this->assertStringNotContainsString('CJ-test-kljuc', $this->cj->status_message);
     }
 
