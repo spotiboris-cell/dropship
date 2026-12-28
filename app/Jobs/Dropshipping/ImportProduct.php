@@ -22,7 +22,11 @@ class ImportProduct extends SupplierJob
             return;
         }
 
-        $result = app(Catalog::class)->import($import->supplier, Suppliers::for($import->supplier), $this->productId, $import->id);
+        $result = app(Catalog::class)->import($import->supplier, Suppliers::for($import->supplier), $this->productId, $import->id, Importer::isEuOnly($import->filters));
+        if ($result['product'] === null) {
+            Importer::reject($import->supplier_id, $this->productId);
+            $this->log('uvoz', "Proizvod $this->productId je preskočen jer nema zalihe u EU skladištu.", 'info', $import->supplier_id);
+        }
         $this->count($result['is_new'] ? 'imported' : 'skipped');
     }
 

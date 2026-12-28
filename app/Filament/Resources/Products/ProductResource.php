@@ -11,6 +11,7 @@ use App\Models\Category;
 use App\Models\Label;
 use App\Models\Product;
 use App\Services\Dropshipping\Module;
+use App\Support\ProductSafety;
 use App\Support\Text;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -91,6 +92,8 @@ class ProductResource extends Resource
                 Repeater::make('codes')->hiddenLabel()->relationship()->defaultItems(0)->grid(3)->addActionLabel('Dodaj oznaku')
                     ->schema([TextInput::make('code')->label('Oznaka')->required()->distinct()->maxLength(100)]),
             ]),
+            Section::make('Sigurnost proizvoda')->description('Prikazuje se kupcima na stranici proizvoda.')->columns(2)->columnSpanFull()->collapsed()
+                ->visible(fn () => ProductSafety::isReady())->schema(ProductSafety::fields()),
             Section::make('Google i interne bilješke')->columns(2)->columnSpanFull()->collapsed()->schema([
                 TextInput::make('seo_title')->label('Naslov za Google')->maxLength(190),
                 TextInput::make('seo_description')->label('Opis za Google')->maxLength(190),

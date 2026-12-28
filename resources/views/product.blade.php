@@ -57,6 +57,16 @@
         </section>
         <section class="grid gap-x-16 gap-y-10 pt-16 md:grid-cols-2 md:pt-24">
             @if ($product->description)<div><h2 class="title mb-4">Opis</h2><p class="max-w-prose whitespace-pre-line text-lg">{{ $product->description }}</p></div>@endif
+            @if (array_filter($product->only(array_keys(\App\Support\ProductSafety::FIELDS))) !== [])
+                <div>
+                    <h2 class="title mb-4">Proizvođač i sigurnost</h2>
+                    <dl class="flex max-w-prose flex-col gap-5 text-lg">
+                        @foreach (\App\Support\ProductSafety::FIELDS as $field => $label)
+                            @if (filled($product->$field))<div><dt class="text-muted">{{ $label }}</dt><dd class="whitespace-pre-line [overflow-wrap:anywhere]">{{ $product->$field }}</dd></div>@endif
+                        @endforeach
+                    </dl>
+                </div>
+            @endif
             @if ($product->codes->isNotEmpty())<div><h2 class="title mb-4">Oznake i modeli</h2><p class="text-lg font-semibold [overflow-wrap:anywhere]">{{ $product->codes->pluck('code')->join(', ') }}</p></div>@endif
         </section>
     </div>

@@ -15,6 +15,7 @@ use App\Services\Dropshipping\AiOptimizer;
 use App\Services\Dropshipping\Catalog;
 use App\Services\Dropshipping\Publisher;
 use App\Services\Dropshipping\Suppliers\Suppliers;
+use App\Support\ProductSafety;
 use App\Support\Text;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -90,6 +91,8 @@ class CatalogPage extends Page implements HasTable
                 Filter::make('eu')->label('EU skladište')->query(fn (Builder $query) => $query->whereIn('ship_from', config('dropshipping.eu'))),
                 Filter::make('untranslated')->label('Bez hrvatskog naziva')->query(fn (Builder $query) => $query->whereNull('name')),
                 Filter::make('uncategorised')->label('Bez kategorije')->query(fn (Builder $query) => $query->whereNull('category_id')->whereDoesntHave('supplierCategory', fn ($q) => $q->whereNotNull('category_id'))),
+                Filter::make('unsafe')->label('Bez podataka o sigurnosti')->visible(fn () => ProductSafety::isReady())
+                    ->query(fn (Builder $query) => $query->where(fn ($q) => collect(ProductSafety::FIELDS)->keys()->each(fn (string $field) => $q->orWhereNull($field)))),
                 Filter::make('problem')->label('Treba pregled')->query(fn (Builder $query) => $query->where(fn ($q) => $q->whereNotNull('problem')->orWhereNotNull('duplicate_of_id'))),
                 Filter::make('reprice')->label('Čeka novu cijenu')->query(fn (Builder $query) => $query->where('needs_reprice', true)),
             ])
@@ -107,6 +110,7 @@ class CatalogPage extends Page implements HasTable
                             Notification::make()->success()->title('Proizvod je sakriven u webshopu.')->send();
                         }),
                     $this->editAction(),
+                    $this->safetyAction(),
                     $this->marginAction('marginMenu'),
                     Action::make('sync')->label('Sinkroniziraj sada')->icon('lucide-refresh-cw')
                         ->action(fn (SupplierProduct $record) => $this->attempt(fn () => app(Catalog::class)->sync($record, Suppliers::for($record->supplier)->urgent()), 'Podaci dobavljača su osvježeni.')),
@@ -145,6 +149,9 @@ class CatalogPage extends Page implements HasTable
                     BulkAction::make('categoryMany')->label('Promijeni kategoriju')->icon('lucide-folder-tree')
                         ->schema([Select::make('category_id')->label('Kategorija')->options(fn () => ProductResource::categoryOptions())->searchable()->required()])
                         ->action(fn (Collection $records, array $data) => $records->each->update(['category_id' => $data['category_id'], 'needs_reprice' => true]))->deselectRecordsAfterCompletion(),
+                    BulkAction::make('safetyMany')->label('Podaci o sigurnosti')->icon('lucide-shield-check')->visible(fn () => ProductSafety::isReady())
+                        ->modalDescription('Isti podaci upisuju se u sve označene proizvode. Prazna polja ostaju kakva jesu.')->modalSubmitActionLabel('Spremi')->schema(ProductSafety::fields())
+                        ->action(fn (Collection $records, array $data) => $records->each(fn (SupplierProduct $record) => $this->saveSafety($record, array_filter($data, 'filled'))))->deselectRecordsAfterCompletion(),
                     BulkAction::make('marginMany')->label('Promijeni maržu')->icon('lucide-percent')->modalSubmitActionLabel('Spremi')->schema(self::marginSchema())
                         ->action(fn (Collection $records, array $data) => $records->each(fn (SupplierProduct $record) => $this->saveMargin($record, $data)))->deselectRecordsAfterCompletion(),
                     BulkAction::make('syncMany')->label('Sinkroniziraj')->icon('lucide-refresh-cw')
@@ -195,6 +202,29 @@ class CatalogPage extends Page implements HasTable
                 AuditLog::write('proizvod uređen', $record->sku);
                 Notification::make()->success()->title('Spremljeno.')->send();
             });
+    }
+
+    private function safetyAction(): Action
+    {
+        return Action::make('safety')->label('Podaci o sigurnosti')->icon('lucide-shield-check')->slideOver()->modalWidth(Width::TwoExtraLarge)->visible(fn () => ProductSafety::isReady())
+            ->modalDescription('Kupac ih mora vidjeti prije kupnje. Bez njih se proizvod ne može objaviti.')->modalSubmitActionLabel('Spremi')
+            ->fillForm(fn (SupplierProduct $record) => $record->only(array_keys(ProductSafety::FIELDS)))
+            ->schema(array_map(fn (Textarea $field) => $field->required(), ProductSafety::fields()))
+            ->action(function (SupplierProduct $record, array $data) {
+                $this->saveSafety($record, $data);
+                Notification::make()->success()->title('Spremljeno.')->send();
+            });
+    }
+
+    private function saveSafety(SupplierProduct $product, array $data): void
+    {
+        if ($data === []) {
+            return;
+        }
+
+        $product->update($data);
+        app(Publisher::class)->refresh($product);
+        AuditLog::write('podaci o sigurnosti promijenjeni', $product->sku, $data);
     }
 
     private function marginAction(string $name = 'margin'): Action

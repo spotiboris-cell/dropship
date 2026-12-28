@@ -131,6 +131,33 @@ class CatalogTest extends AgentTestCase
         Http::assertSent(fn ($r) => str_contains($r->url(), 'listV2') && (string) $r['orderBy'] === '1' && (string) $r['productFlag'] === '0');
     }
 
+    public function test_import_stays_in_eu_warehouses_and_reports_the_shortfall(): void
+    {
+        $this->searchResults(30);
+        // Svaki treći proizvod ima zalihu samo u Kini.
+        $this->cjAnswers['/product/query'] = function (Request $r) {
+            $data = $this->cjProduct($r['pid']);
+            if ((int) substr($r['pid'], 1) % 3 === 0) {
+                $data['variants'] = array_map(fn (array $variant) => ['inventories' => [['countryCode' => 'CN', 'totalInventory' => 900, 'cjInventory' => 900]]] + $variant, $data['variants']);
+            }
+
+            return $data;
+        };
+        $this->cjAnswers['/product/globalWarehouseList'] = [['countryCode' => 'CN'], ['countryCode' => 'DE']];
+        $filters = ['keyword' => 'item', 'countries' => Importer::countries($this->cj)];
+        $this->assertSame(['DE'], $filters['countries']);
+
+        $import = app(Importer::class)->start($this->cj, $filters, 12);
+        $this->work();
+        $this->assertSame([SupplierImport::DONE, 12], [$import->refresh()->status, $import->imported]);
+
+        $rest = app(Importer::class)->start($this->cj, $filters, 50);
+        $this->work();
+        $this->assertSame([SupplierImport::DONE, 8, 50], [$rest->refresh()->status, $rest->imported, $rest->wanted]);
+        $this->assertSame(['DE'], SupplierProduct::distinct()->pluck('ship_from')->all());
+        Http::assertNotSent(fn (Request $r) => str_contains($r->url(), 'listV2') && ($r['countryCode'] ?? null) !== 'DE');
+    }
+
     public function test_one_bad_product_does_not_stop_the_import(): void
     {
         $this->cjAnswers['/product/query'] = fn (Request $r) => $r['pid'] === 'B' ? $this->cjError(1602001, 'Product not found') : $this->cjProduct($r['pid']);
@@ -172,6 +199,19 @@ class CatalogTest extends AgentTestCase
         // Ponovljena objava ne pravi nove proizvode.
         app(Publisher::class)->publish($product);
         $this->assertSame(2, Product::count());
+    }
+
+    public function test_safety_data_is_required_and_shown_to_customers(): void
+    {
+        $product = $this->published();
+        $page = $this->get($product->variants[0]->product->url())->assertOk();
+        foreach (self::SAFETY as $value) {
+            $page->assertSee($value);
+        }
+
+        $draft = $this->import('P2');
+        $draft->update(['manufacturer' => self::SAFETY['manufacturer']]);
+        $this->assertContains('Nedostaju podaci o sigurnosti: Odgovorna osoba u EU, Sigurnosna upozorenja.', app(Publisher::class)->blockers($draft));
     }
 
     public function test_out_of_stock_stops_sale_and_swaps_main_variant(): void

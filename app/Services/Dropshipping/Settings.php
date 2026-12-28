@@ -27,7 +27,7 @@ class Settings
 
         // Dostava i skladišta
         'country' => 'HR',
-        'only_eu' => false,
+        'only_eu' => true,
         'max_delivery_days' => 20,
         'default_shipping' => null,
 

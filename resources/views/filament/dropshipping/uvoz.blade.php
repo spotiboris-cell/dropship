@@ -56,7 +56,7 @@
                     </span>
                 </div>
                 @if ($import->isOpen())<x-admin::progress label="Napredak" :value="$import->processed" :max="max($import->queued, min($import->wanted, $import->found))" style="margin-top:.6rem" />@endif
-                <p class="adm-muted" style="margin-top:.35rem">Novih {{ $import->imported }}, već poznatih {{ $import->skipped }}, neuspjelih {{ $import->failed }}.@if ($import->message) {{ $import->message }}@endif</p>
+                <p class="adm-muted" style="margin-top:.35rem">Novih {{ $import->imported }} od {{ $import->wanted }}, preskočenih {{ $import->skipped }}, neuspjelih {{ $import->failed }}.@if ($import->status === SupplierImport::DONE && $import->imported < $import->wanted) <strong>Nedostaje {{ $import->wanted - $import->imported }}</strong>{{ isset($import->filters['ids']) ? '.' : ', jer za ove filtere nije pronađeno više novih proizvoda.' }}@endif@if ($import->message) {{ $import->message }}@endif</p>
             </div>
         @empty
             <x-admin::empty heading="Još nema uvoza" text="Pretraži dobavljača i označi prve proizvode." />
