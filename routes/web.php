@@ -11,6 +11,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\VisitController;
+use App\Http\Controllers\WithdrawalController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -38,6 +39,10 @@ Route::withoutMiddleware('web')->group(function () {
     Route::post('/poruke/stripe', StripeWebhookController::class)->name('stripe.webhook');
     Route::post('/poruke/dobavljac/{key}', DropshippingWebhookController::class)->name('dropshipping.webhook');
 });
+
+Route::get('/raskid-ugovora', [WithdrawalController::class, 'show'])->name('withdrawal');
+Route::post('/raskid-ugovora', [WithdrawalController::class, 'store'])->middleware('throttle:5,1,raskid')->name('withdrawal.store');
+Route::get('/raskid-ugovora/{token}', [WithdrawalController::class, 'done'])->whereUuid('token')->name('withdrawal.done');
 
 Route::post('/posjeta', VisitController::class)->middleware('throttle:60,1,posjeta')->name('visit');
 

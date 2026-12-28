@@ -20,11 +20,15 @@ class Product extends Model
 {
     protected $guarded = [];
 
+    /** Nova prodajna cijena koju poslije snimanja treba zapisati u historiju. */
+    private ?string $newPrice = null;
+
     protected function casts(): array
     {
         return [
             'price' => 'decimal:2',
             'sale_price' => 'decimal:2',
+            'lowest_price' => 'decimal:2',
             'status' => ProductStatus::class,
         ];
     }
@@ -40,6 +44,15 @@ class Product extends Model
             if ($product->isDirty(['name', 'brand_id'])) {
                 $brand = $product->brand_id ? Brand::whereKey($product->brand_id)->value('name') : '';
                 $product->search_text = mb_substr(implode(' ', Text::words("$product->name $brand")), 0, 500);
+            }
+
+            $product->comparePrice();
+        });
+
+        static::saved(function (Product $product) {
+            if ($product->newPrice !== null) {
+                $product->prices()->create(['price' => $product->newPrice]);
+                $product->newPrice = null;
             }
         });
     }
@@ -90,6 +103,11 @@ class Product extends Model
         return $this->hasOne(ProductSource::class);
     }
 
+    public function prices(): HasMany
+    {
+        return $this->hasMany(ProductPrice::class);
+    }
+
     public function stockMovements(): HasMany
     {
         return $this->hasMany(StockMovement::class);
@@ -132,6 +150,49 @@ class Product extends Model
     public function isOnSale(): bool
     {
         return $this->sale_price !== null && (float) $this->sale_price > 0 && (float) $this->sale_price < (float) $this->price;
+    }
+
+    /** Proizvodi kojima se u trgovini smije prikazati sniženje, vidi isDiscounted(). */
+    public function scopeDiscounted(Builder $query): void
+    {
+        $query->onSale()->when(self::needsLowestPrice(), fn (Builder $query) => $query->whereColumn('lowest_price', '>', 'sale_price'));
+    }
+
+    /**
+     * Sniženje je samo cijena niža od najniže u 30 dana prije toga (Zakon o zaštiti potrošača, član 19).
+     * Akcijska cijena se naplaćuje i bez toga, ali se ne prikazuje kao sniženje.
+     */
+    public function isDiscounted(): bool
+    {
+        return $this->isOnSale() && (! self::needsLowestPrice() || (float) $this->lowest_price > (float) $this->sale_price);
+    }
+
+    private static function needsLowestPrice(): bool
+    {
+        return config('shop.country') !== 'BA';
+    }
+
+    /** Kad se prodajna cijena mijenja, upisuje najnižu iz prethodnih 30 dana. Cijena skrivenog proizvoda se ne broji. */
+    private function comparePrice(): void
+    {
+        $this->newPrice = null;
+
+        if ($this->status !== ProductStatus::Active || ! $this->isDirty(['price', 'sale_price', 'status'])) {
+            return;
+        }
+
+        $last = $this->exists ? $this->prices()->latest('id')->first() : null;
+        if ($last && (float) $last->price === (float) $this->currentPrice()) {
+            return;
+        }
+
+        $from = now()->subDays(30);
+        // Zadnji zapis prije tog razdoblja važio je i na njegovom početku.
+        $older = $last ? $this->prices()->where('created_at', '<=', $from)->latest('id')->value('price') : null;
+        $prices = $last ? $this->prices()->where('created_at', '>', $from)->pluck('price') : collect();
+
+        $this->lowest_price = $prices->push($older)->filter()->min();
+        $this->newPrice = $this->currentPrice();
     }
 
     public function currentPrice(): string

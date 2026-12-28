@@ -71,7 +71,9 @@ class ProductResource extends Resource
                 TextInput::make('price')->label('Cijena ('.Text::currency().')')->numeric()->minValue(0)->maxValue(99999)->required()
                     ->helperText('Proizvod s cijenom 0 ostaje skriven.'),
                 TextInput::make('sale_price')->label('Akcijska cijena ('.Text::currency().')')->numeric()->minValue(0.01)->lt('price')
-                    ->helperText('Ostavi prazno ako nije na akciji.'),
+                    ->helperText(fn (?Product $record) => $record?->isOnSale() && ! $record->isDiscounted()
+                        ? 'Naplaćuje se, ali se ne prikazuje kao sniženje, jer nije niža od najniže cijene u 30 dana prije nje.'
+                        : 'Ostavi prazno ako nije na akciji. Kao sniženje se prikazuje samo ako je niža od najniže cijene u prethodnih 30 dana.'),
                 TextInput::make('stock')->label('Zaliha')->integer()->minValue(0)->maxValue(100000)->default(config('shop.default_stock'))->required()
                     ->hiddenOn('edit'),
                 TextInput::make('warranty_months')->label('Jamstvo (mjeseci)')->integer()->minValue(0)->maxValue(120)->default(config('shop.default_warranty_months'))->required(),
@@ -109,6 +111,7 @@ class ProductResource extends Resource
                 TextEntry::make('status')->label('Status')->badge(),
                 TextEntry::make('price')->label('Cijena')->formatStateUsing($km),
                 TextEntry::make('sale_price')->label('Akcijska cijena')->placeholder('Nema')->formatStateUsing($km),
+                TextEntry::make('lowest_price')->label('Najniža u 30 dana prije akcije')->placeholder('Nije poznata')->formatStateUsing($km)->visible(fn (Product $record) => $record->isOnSale()),
                 TextEntry::make('stock')->label('Zaliha')->suffix(' kom.')->color(fn ($state) => $state > 0 ? null : 'danger'),
                 TextEntry::make('sold_count')->label('Prodano')->suffix(' kom.'),
                 TextEntry::make('warranty_months')->label('Jamstvo')->suffix(' mj.'),

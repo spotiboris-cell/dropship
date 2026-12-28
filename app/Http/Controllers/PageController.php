@@ -17,7 +17,7 @@ class PageController extends Controller
 
     public function sale()
     {
-        return view('sale', ['products' => Product::listed()->onSale()->with('mainImage')->orderBy('name')->paginate(24)]);
+        return view('sale', ['products' => Product::listed()->discounted()->with('mainImage')->orderBy('name')->paginate(24)]);
     }
 
     public function sitemap()

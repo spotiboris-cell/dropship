@@ -12,7 +12,7 @@ class HomeController extends Controller
     {
         $products = fn () => Product::listed()->where('stock', '>', 0)->with('mainImage');
 
-        $sale = $products()->onSale()->orderByRaw('(price - sale_price) DESC')->limit(3)->get();
+        $sale = $products()->discounted()->orderByRaw('(price - sale_price) DESC')->limit(3)->get();
         // Dok nema prodaje, administrator bira oznakom „Najprodavanije“.
         $best = $products()
             ->where(fn ($q) => $q->where('sold_count', '>', 0)->orWhereHas('labels', fn ($q) => $q->where('slug', 'najprodavanije')))
