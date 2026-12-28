@@ -13,6 +13,7 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Services\OlxReader;
 use App\Services\OlxSync;
+use App\Support\HostingCron;
 use App\Support\Shop;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
@@ -210,7 +211,7 @@ class OlxTest extends TestCase
         $this->ads[900009] = ['title' => 'Baterija za laptop HP 250 G9', 'price' => 70];
         $ad = OlxAd::create(['olx_id' => 900009, 'title' => 'Baterija za laptop HP 250 G9', 'url' => '/artikal/oglas-900009', 'price' => 70, 'status' => OlxAdStatus::Existing]);
 
-        $this->actingAs($this->user('admin'))->get('/admin/olx')->assertOk()->assertSee('shop:olx');
+        $this->actingAs($this->user('admin'))->get('/admin/olx')->assertOk()->assertSee(HostingCron::php().' '.base_path('artisan').' shop:olx');
         Livewire::test(OlxAds::class)->assertCanSeeTableRecords([$ad])->callTableAction('add', $ad)->assertNotified('Gotovo');
         $this->assertSame(OlxAdStatus::Added, $ad->refresh()->status);
         Livewire::test(OlxAds::class)->callAction('auto')->callAction('check')->assertNotified('Gotovo');

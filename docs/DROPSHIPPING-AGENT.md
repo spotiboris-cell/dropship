@@ -7,7 +7,7 @@ Dio administracije koji uvozi proizvode dobavljača, računa prodajne cijene, pr
 ## Postavljanje, korak po korak
 
 1. Prebaci nove datoteke na hosting. Na nadzornoj ploči klikni **Završi nadogradnju**.
-2. U cPanelu otvori **Cron Jobs**, izaberi **Once Per Minute** i zalijepi naredbu koju prikazuje ekran agenta: `/usr/local/bin/ea-php85 /putanja/artisan shop:dropshipping >/dev/null 2>&1`. To je jedini zadatak koji agent treba.
+2. U cPanelu otvori **Cron Jobs**, izaberi **Once Per Minute** i zalijepi naredbu koju prikazuje ekran agenta: `/usr/local/bin/ea-php84 /putanja/artisan shop:dropshipping >/dev/null 2>&1`. Broj uz `ea-php` prati verziju PHP-a na kojoj radi stranica. To je jedini zadatak koji agent treba.
 3. Na [cjdropshipping.com](https://www.cjdropshipping.com) napravi API ključ. U administraciji otvori **Dobavljači**, klikni **Poveži** i zalijepi ga. Zatim **Preuzmi kategorije**.
 4. U **Marže i cijene** provjeri tečaj, PDV, carinu i pravila. PDV i carinu potvrdi s knjigovođom.
 5. U **Postavkama trgovine** upiši IBAN i primatelja, ili u `.env` Stripe ključeve. Proizvodi dobavljača ne mogu se platiti pouzećem.

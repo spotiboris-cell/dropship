@@ -11,6 +11,7 @@ use App\Models\Category;
 use App\Models\OlxAd;
 use App\Models\OlxProposal;
 use App\Services\OlxSync;
+use App\Support\HostingCron;
 use App\Support\Shop;
 use App\Support\Text;
 use BackedEnum;
@@ -226,7 +227,7 @@ class OlxAds extends Page implements HasTable
                 ->sortBy(fn (OlxProposal $proposal) => [! $proposal->isBrand(), -$proposal->ads->count()])->values() : collect(),
             'checkedAt' => $checkedAt,
             'isLate' => $state['auto'] && (! $checkedAt || $checkedAt->lt(now()->subHours(3))),
-            'command' => '/usr/local/bin/ea-php85 '.base_path('artisan').' shop:olx >/dev/null 2>&1',
+            'command' => HostingCron::php().' '.base_path('artisan').' shop:olx >/dev/null 2>&1',
         ];
     }
 
