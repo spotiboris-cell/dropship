@@ -41,7 +41,7 @@ class PageResource extends Resource
             TextInput::make('slug')->label('Adresa (slug)')->required()->alphaDash()->unique()->maxLength(190),
             RichEditor::make('body')->label('Tekst')->toolbarButtons([['bold', 'italic', 'link'], ['h2', 'h3', 'bulletList', 'orderedList'], ['undo', 'redo']])->columnSpanFull()
                 ->requiredIfAccepted('is_published')
-                ->helperText('Oznake se same zamjenjuju podacima iz Postavki trgovine: {podaci_firme}, {telefon}, {email}, {radno_vrijeme}, {cijena_dostave}, {besplatna_dostava}, {rok_povrata}'),
+                ->helperText('Oznake se same zamjenjuju podacima iz Postavki trgovine: {podaci_firme}, {telefon}, {email}, {radno_vrijeme}, {cijena_dostave}, {besplatna_dostava}, {placanje}, {rok_povrata}'),
             TextInput::make('position')->label('Redoslijed')->integer()->minValue(0)->default(0)->required(),
             Toggle::make('is_published')->label('Objavljena'),
         ]);

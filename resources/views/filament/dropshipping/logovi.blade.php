@@ -1,6 +1,6 @@
 <x-admin::bar>
     @forelse ($week as $type => $row)
-        <x-admin::bar-item :label="(\App\Models\Dropshipping\SupplierSyncLog::TYPES[$type] ?? $type).', 7 dana'">@if ($row['errors'])<x-admin::status tone="danger">{{ $row['errors'] }} grešaka od {{ $row['total'] }}</x-admin::status>@else {{ $row['total'] }} bez greške @endif</x-admin::bar-item>
+        <x-admin::bar-item :label="(\App\Models\Dropshipping\SupplierSyncLog::TYPES[$type] ?? $type).', 7 dana'">@if ($row['errors'])<x-admin::status tone="danger">Greške: {{ $row['errors'] }} od {{ $row['total'] }}</x-admin::status>@else {{ $row['total'] }}, bez grešaka @endif</x-admin::bar-item>
     @empty
         <x-admin::bar-item label="Zadnjih 7 dana">Nema događaja</x-admin::bar-item>
     @endforelse

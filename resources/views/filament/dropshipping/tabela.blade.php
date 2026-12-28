@@ -7,5 +7,5 @@
             <div style="margin-top:1rem"><x-filament::button type="submit" icon="lucide-save">Spremi</x-filament::button></div>
         </form>
     @endif
-    {{ $this->table }}
+    <div class="adm-wide-table">{{ $this->table }}</div>
 </x-filament-panels::page>

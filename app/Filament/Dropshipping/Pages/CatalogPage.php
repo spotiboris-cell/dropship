@@ -61,10 +61,10 @@ class CatalogPage extends Page implements HasTable
                 ImageColumn::make('photo')->label('')->state(fn (SupplierProduct $record) => $record->image())->imageSize(44)->extraImgAttributes(['loading' => 'lazy', 'referrerpolicy' => 'no-referrer', 'alt' => '', 'style' => 'border-radius:.5rem;object-fit:cover']),
                 TextColumn::make('original_name')->label('Naziv')->state(fn (SupplierProduct $record) => $record->displayName())->limit(60)->wrap()->sortable()->weight('medium')
                     ->searchable(query: fn (Builder $query, string $search) => $query->where(fn ($q) => $q->where('name', 'like', $like = '%'.addcslashes($search, '%_\\').'%')->orWhere('original_name', 'like', $like)->orWhere('sku', 'like', $like)->orWhere('supplier_product_id', $search)->orWhereRelation('variants', 'sku', 'like', $like)))
-                    ->description(fn (SupplierProduct $record) => $record->problem ?? ($record->duplicate_of_id ? 'Vjerojatni duplikat' : null))->extraAttributes(['style' => 'min-width:14rem']),
+                    ->description(fn (SupplierProduct $record) => $record->problem ?? ($record->duplicate_of_id ? 'Vjerojatni duplikat' : null))->extraAttributes(['style' => 'min-width:11rem']),
                 TextColumn::make('sku')->label('SKU')->sortable()->copyable()->description(fn (SupplierProduct $record) => $record->variants_count > 1 ? "$record->variants_count varijanti" : null),
                 TextColumn::make('supplier.name')->label('Dobavljač')->description(fn (SupplierProduct $record) => $record->ship_from ? "Skladište $record->ship_from" : null)->toggleable(),
-                TextColumn::make('shop_category')->label('Kategorija')->state(fn (SupplierProduct $record) => $record->category?->name ?? $record->supplierCategory?->category?->name)->placeholder('Nije izabrana')->toggleable(),
+                TextColumn::make('shop_category')->label('Kategorija')->state(fn (SupplierProduct $record) => $record->category?->name ?? $record->supplierCategory?->category?->name)->placeholder('Nije izabrana')->wrap()->toggleable(),
                 TextColumn::make('cost_min')->label('Trošak')->sortable()->placeholder('—')->formatStateUsing(fn ($state) => Text::km($state))->tooltip('Nabavna cijena, dostava i carina'),
                 TextColumn::make('price_min')->label('Cijena')->sortable()->placeholder('—')->formatStateUsing(fn ($state) => Text::km($state))->weight('medium'),
                 TextColumn::make('margin_min')->label('Marža')->sortable()->placeholder('—')->formatStateUsing(fn ($state) => number_format((float) $state, 0).' %')->badge()
@@ -145,7 +145,7 @@ class CatalogPage extends Page implements HasTable
                     BulkAction::make('categoryMany')->label('Promijeni kategoriju')->icon('lucide-folder-tree')
                         ->schema([Select::make('category_id')->label('Kategorija')->options(fn () => ProductResource::categoryOptions())->searchable()->required()])
                         ->action(fn (Collection $records, array $data) => $records->each->update(['category_id' => $data['category_id'], 'needs_reprice' => true]))->deselectRecordsAfterCompletion(),
-                    BulkAction::make('marginMany')->label('Promijeni maržu')->icon('lucide-percent')->schema(self::marginSchema())
+                    BulkAction::make('marginMany')->label('Promijeni maržu')->icon('lucide-percent')->modalSubmitActionLabel('Spremi')->schema(self::marginSchema())
                         ->action(fn (Collection $records, array $data) => $records->each(fn (SupplierProduct $record) => $this->saveMargin($record, $data)))->deselectRecordsAfterCompletion(),
                     BulkAction::make('syncMany')->label('Sinkroniziraj')->icon('lucide-refresh-cw')
                         ->action(function (Collection $records) {
@@ -199,7 +199,7 @@ class CatalogPage extends Page implements HasTable
 
     private function marginAction(string $name = 'margin'): Action
     {
-        return Action::make($name)->label('Promijeni maržu')->icon('lucide-percent')->modalWidth(Width::Medium)
+        return Action::make($name)->label('Promijeni maržu')->icon('lucide-percent')->modalSubmitActionLabel('Spremi')->modalWidth(Width::Medium)
             ->modalHeading('Marža ovog proizvoda')->modalDescription('Ovo pravilo ima prednost pred pravilima kategorije, dobavljača i globalnim.')
             ->fillForm(function (SupplierProduct $record) {
                 $rule = ProductPriceRule::where('scope', ProductPriceRule::PRODUCT)->where('scope_id', $record->id)->first();

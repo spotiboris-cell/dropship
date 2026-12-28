@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Enums\OrderStatus;
 use App\Mail\OrderReceived;
 use App\Models\Order;
+use App\Models\Page;
 use App\Models\Setting;
 use App\Services\Dropshipping\Scheduler;
+use App\Support\PageText;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -107,5 +109,16 @@ class PaymentTest extends TestCase
         $this->postJson('/kosarica', ['id' => $this->product()->id]);
         $this->post('/narudzba', ['name' => 'Test Kupac', 'phone' => '091 123 4567', 'address' => 'Ulica 1', 'postal_code' => '10000', 'city' => 'Zagreb', 'token' => (string) Str::uuid(), 'payment_method' => 'kartica'])->assertSessionHasErrors('payment_method');
         $this->assertSame(0, Order::count());
+    }
+
+    public function test_terms_describe_only_the_available_payment_methods(): void
+    {
+        $page = new Page(['body' => PageText::prepared('uvjeti-kupnje')]);
+        $this->assertStringContainsString('Kartice i plaćanje unaprijed ne primamo', PageText::html($page));
+
+        config(['shop.stripe.secret' => 'sk_test_x']);
+        $this->assertStringContainsString('Karticom plaćaš na zaštićenoj stranici', $html = PageText::html($page));
+        $this->assertStringNotContainsString('uplate na račun', $html);
+        $this->assertStringNotContainsString('{', $html);
     }
 }

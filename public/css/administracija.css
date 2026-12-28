@@ -295,3 +295,9 @@ a.fi-wi-stats-overview-stat:hover .fi-wi-stats-overview-stat-label-ctn > .fi-ico
     .fi-body *, .fi-body *::before { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     @view-transition { navigation: none; }
 }
+
+/* Tablice s mnogo stupaca: uže ćelije, a radnje ostaju vidljive i kad se tablica pomiče u stranu. */
+@media (min-width: 40rem) {
+    .adm-wide-table .fi-ta-text:not(.fi-inline), .adm-wide-table .fi-ta-header-cell { padding-inline: .625rem; }
+    .adm-wide-table .fi-ta-table > tbody > .fi-ta-row > .fi-ta-cell:last-child:has(.fi-ta-actions) { position: sticky; inset-inline-end: 0; background: var(--adm-card); box-shadow: -1px 0 0 var(--adm-line); }
+}

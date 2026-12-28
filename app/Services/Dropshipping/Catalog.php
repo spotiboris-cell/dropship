@@ -341,6 +341,7 @@ class Catalog
     private function log(SupplierProduct $product, string $field, mixed $old, mixed $new, ?string $sku = null): void
     {
         ProductSyncLog::create([
+            'created_at' => now(),
             'supplier_product_id' => $product->id, 'sku' => $sku ?? $product->sku, 'field' => $field,
             'old' => $old === null ? null : Str::limit((string) $old, 490), 'new' => $new === null ? null : Str::limit((string) $new, 490), 'created_at' => now(),
         ]);
