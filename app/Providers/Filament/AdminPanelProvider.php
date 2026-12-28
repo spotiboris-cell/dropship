@@ -92,6 +92,7 @@ class AdminPanelProvider extends PanelProvider
             ->paginationPageOptions([10, 25, 50, 100])
             ->defaultPaginationPageOption(25)
             ->extremePaginationLinks()
+            ->filtersApplyAction(fn (Action $action) => $action->label('Primijeni filtere'))
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filteri')->color('gray')
                 ->extraAttributes(fn () => $table->getActiveFiltersCount() ? [] : ['class' => 'adm-no-badge'])));
     }

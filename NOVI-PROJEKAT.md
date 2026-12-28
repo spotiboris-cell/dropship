@@ -20,7 +20,7 @@ Ako se `README.md` sukobi, uzmi onaj iz osnove. Historija osnove mora ostati u t
 |---|---|
 | Naziv trgovine, početak šifre proizvoda | `APP_NAME` i `SKU_PREFIX` u `.env` |
 | Firma, adresa, telefon, e-mail, radno vrijeme, dostava, OLX trgovina | administracija, Postavke trgovine; nadzorna ploča podsjeća šta nedostaje |
-| Boja administracije, početna zaliha i garancija | `config/shop.php` |
+| Boja administracije (tamnija, jer je tekst na dugmadima bijel), početna zaliha i garancija | `config/shop.php` |
 | Boje i izgled trgovine | `resources/css/app.css`, `resources/views` osim mapa `filament` i `mail` |
 | Ikone | `public/favicon.svg`, `public/aplikacija` |
 | Pravila za uvoz s OLX-a | `config/olx.php` |
@@ -44,10 +44,19 @@ git fetch osnova main
 git merge osnova/main
 ```
 
-- Dijelovi koji su isti svuda: `app`, `database/migrations`, `lang`, `routes`, `resources/views/filament`, `resources/views/mail` i njihovi testovi. Ako trgovini treba nešto drugačije u njima, dodaj postavku u osnovu umjesto izmjene u trgovini.
+- Dijelovi koji su isti svuda: `app`, `database/migrations`, `lang`, `routes`, `resources/views/filament`, `resources/views/mail`, `resources/svg`, `public/css/administracija.css` i njihovi testovi. Ako trgovini treba nešto drugačije u njima, dodaj postavku u osnovu umjesto izmjene u trgovini.
 - Izmjena baze je uvijek nova migracija. Postojeće se ne mijenjaju, jer su u trgovinama već izvršene.
 - Na hosting idu samo promijenjeni fajlovi. Ako ima novih migracija, administrator poslije toga na nadzornoj ploči klikne „Završi nadogradnju“.
 - Baterishop je nastao prije osnove i nema zajedničku historiju s njom, pa se u njega izmjene prenose ručno.
+
+## 4. Izgled administracije
+
+- Sav izgled je u `public/css/administracija.css`. Ne prolazi kroz Vite, pa se poslije izmjene na hosting šalje samo taj fajl.
+- Ikone su [Lucide](https://lucide.dev), u `resources/svg/lucide`. Fajl `truck.svg` se u kodu zove `lucide-truck`. Nova ikona se dodaje kao novi SVG fajl u istu mapu, bez biblioteke.
+- Gotovi dijelovi stranica su u `resources/views/filament/komponente`, a uputstvo je na vrhu svakog fajla: `<x-admin::status>` (tačka i tekst), `<x-admin::bar>` i `<x-admin::bar-item>` (traka stanja), `<x-admin::compare>` (staro i novo), `<x-admin::score>` (rezultat do 100), `<x-admin::progress>`, `<x-admin::skeleton>` i `<x-admin::empty>`.
+- Kartice s brojevima su Filamentov `Stat::make(...)->icon('lucide-...')`, a bočni panel je akcija sa `->slideOver()`.
+- Straničenje, prikaz na telefonu i dugme Filteri su isti u svim tabelama i podešavaju se u `AdminPanelProvider`.
+- Ako postoji `resources/views/filament/dropshipping/status.blade.php`, prikazuje se na vrhu nadzorne ploče.
 
 ## Šta osnova ima
 

@@ -35,6 +35,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\HtmlString;
 use UnitEnum;
 
 class ProductResource extends Resource
@@ -116,7 +117,7 @@ class ProductResource extends Resource
                 TextEntry::make('brand.name')->label('Marka')->placeholder('Bez marke'),
                 TextEntry::make('categories.name')->label('Kategorije')->placeholder('Bez kategorije'),
                 TextEntry::make('labels.name')->label('Oznake u trgovini')->placeholder('Nema'),
-                TextEntry::make('description')->label('Opis')->placeholder('Nema opisa')->columnSpanFull()->extraAttributes(['style' => 'white-space:pre-line']),
+                TextEntry::make('description')->label('Opis')->placeholder('Nema opisa')->columnSpanFull()->formatStateUsing(fn (string $state) => new HtmlString(nl2br(e($state), false))),
                 TextEntry::make('review_note')->label('Za provjeru (kupci ne vide)')->columnSpanFull()->visible(fn (Product $record) => filled($record->review_note)),
             ]),
         ]);

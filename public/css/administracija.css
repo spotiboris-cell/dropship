@@ -48,7 +48,8 @@
 :not(.fi-body-has-topbar) .fi-sidebar-header { padding-inline: 1rem .75rem; height: 3.75rem; }
 .fi-sidebar-header .fi-logo { font-size: .9375rem; font-weight: 650; letter-spacing: -.01em; color: var(--adm-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fi-sidebar-header .fi-sidebar-header-logo-ctn { min-width: 0; order: -1; }
-.fi-sidebar-header-controls { padding: 0 .75rem; margin: 0; border: 0; }
+.fi-sidebar-header-controls { padding: 0 .75rem; margin: 0; }
+.fi-sidebar-header-controls::after { display: none !important; }
 .fi-sidebar-nav { padding: .875rem .75rem 1.5rem; scrollbar-width: thin; scrollbar-color: var(--adm-line-strong) transparent; }
 .fi-sidebar-nav-groups { margin-inline: 0; row-gap: 1.125rem; }
 .fi-sidebar-group, .fi-sidebar-group-items { row-gap: 1px; }
@@ -77,7 +78,7 @@
 @media (min-width: 64rem) {
     .fi-main-sidebar { transition: width .2s var(--adm-ease); overflow-x: clip; }
     .fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav { padding-inline: 0; scrollbar-width: none; scrollbar-gutter: auto; }
-    .fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav-groups { row-gap: .625rem; }
+    .fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav-groups { margin-inline: auto; row-gap: .625rem; }
     .fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-group + .fi-sidebar-group { border-top: 1px solid var(--adm-line); padding-top: .625rem; }
     .fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-btn { min-height: 2.25rem; }
 }
@@ -164,7 +165,11 @@ a.fi-wi-stats-overview-stat:hover .fi-wi-stats-overview-stat-label-ctn > .fi-ico
 .fi-ta-image img { border-radius: .5rem; box-shadow: 0 0 0 1px var(--adm-line); object-fit: cover; }
 .fi-ta-text-input { min-width: 6.5rem; }
 .fi-ta-text-input:not(.fi-inline) { padding-block: .5rem; }
+.fi-ta-select { min-width: 9.5rem; }
 .fi-ta-select:not(.fi-inline) { padding-block: .5rem; }
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+    .fi-ta-table .fi-ta-text:not(.fi-inline), .fi-ta-table .fi-ta-select:not(.fi-inline), .fi-ta-table .fi-ta-header-cell { padding-inline: .5rem; }
+}
 /* Polja u redu izgledaju kao tekst dok im se ne priđe, da tabela ostane mirna. */
 @media (hover: hover) {
     .fi-ta-row .fi-ta-text-input .fi-input-wrp:not(:focus-within):not(.fi-invalid) { background: transparent; box-shadow: 0 0 0 1px var(--adm-line); }
@@ -179,14 +184,20 @@ a.fi-wi-stats-overview-stat:hover .fi-wi-stats-overview-stat-label-ctn > .fi-ico
 
 /* Na telefonu je svaki red kartica: slika i naziv gore, a kratka polja jedno pored drugog. */
 @media (max-width: 39.99rem) {
-    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: .625rem .75rem; align-items: end; padding: .875rem 1rem; }
-    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > td { grid-column: span 3; min-width: 0; padding: 0; }
-    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > .fi-ta-cell:has(.fi-ta-image) { grid-column: 1 / 2; align-self: center; }
-    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > .fi-ta-cell:has(.fi-ta-image) + td { grid-column: 2 / -1; align-self: center; }
-    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > .fi-ta-cell:has(.fi-ta-text-input) { grid-column: span 2; }
-    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > .fi-ta-selection-cell { grid-column: 1 / -1; }
-    .fi-ta-table-stacked-on-mobile .fi-ta-text-input { min-width: 0; }
-    .fi-ta-table-stacked-on-mobile .fi-ta-text > * { min-width: 0 !important; }
+    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: .625rem .75rem; align-items: end; padding: .875rem 1rem; position: relative; }
+    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > td { grid-column: span 3; min-width: 0; padding: 0; order: 2; align-self: start; }
+    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > .fi-ta-selection-cell { position: absolute; inset: .875rem 1rem auto auto; }
+    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row:not(:has(.fi-ta-image)) > .fi-ta-selection-cell + td + td { padding-inline-end: 2rem; }
+    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > .fi-ta-cell:has(.fi-ta-image) { grid-column: 1 / 2; order: 0; }
+    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > .fi-ta-cell:has(.fi-ta-image) + td { grid-column: 2 / -1; order: 0; align-self: center; padding-inline: .25rem 2rem; }
+    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > .fi-ta-cell:has(.fi-ta-image) + td > .fi-ta-cell-label { display: none; }
+    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > .fi-ta-cell:has(.fi-ta-text-input) { grid-column: span 2; order: 1; }
+    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > td:has(> .fi-ta-actions) { grid-column: 1 / -1; order: 3; }
+    .fi-ta-table-stacked-on-mobile .fi-ta-cell-label { padding: 0; font-size: .75rem; line-height: 1.25rem; font-weight: 500; color: var(--adm-muted); }
+    .fi-ta-table-stacked-on-mobile .fi-ta-cell-content .fi-ta-col > * { padding: 0; min-width: 0 !important; }
+    .fi-ta-table-stacked-on-mobile .fi-ta-actions { justify-content: flex-start; gap: 1.25rem; }
+    /* Dugmad za više redova se vide tek kad je nešto izabrano. */
+    .fi-ta-header-toolbar > .fi-ta-actions:not(:has(> :not([style*='display: none']))) { display: none; }
 }
 
 /* Kartice iznad tabele */
