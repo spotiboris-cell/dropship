@@ -33,8 +33,8 @@ Prije otvaranja provjeri s vlasnikom:
 - Cijena dostave (6 €), rok dostave (24 do 48 sati), besplatna dostava (preko 75 €), početna zaliha (5) i jamstvo (12 mjeseci) su samo početne vrijednosti.
 - „Do 13 sati“ za slanje isti dan piše na početnoj i na stranici Dostava.
 - Pravne stranice su pisane za prodavatelja iz Hrvatske, prema propisima iz decembra 2026. Prije otvaranja ih treba pregledati pravnik.
-- Zakon o zaštiti potrošača (NN 59/2026, članak 81.a) traži i funkciju za jednostrani raskid na samoj stranici, s dugmetom za potvrdu i potvrdom kupcu. Osnova je još nema, ima samo obrazac.
-- Isti zakon (članak 19.) traži da se uz sniženu cijenu istakne najniža cijena u zadnjih 30 dana. Osnova je još ne bilježi, prikazuje samo prethodnu cijenu.
+- Stranica `/raskid-ugovora` (Zakon o zaštiti potrošača, NN 59/2026, članak 81.a) šalje kupcu potvrdu e-mailom, pa slanje e-maila mora raditi. Izjave su u administraciji pod Raskidi ugovora.
+- Akcijska cijena se kao sniženje prikazuje samo kad je niža od najniže cijene u prethodnih 30 dana (članak 19.). Cijene se bilježe same pri svakom snimanju proizvoda kroz model `Product`. Izmjena direktno u bazi ili kroz `Product::query()->update()` se ne bilježi, zato cijene tako ne mijenjaj.
 
 Svaka trgovina dobija svoju bazu, svoj `APP_KEY` i svoje lozinke. Ništa od toga se ne kopira iz druge trgovine.
 

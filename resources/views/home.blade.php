@@ -43,16 +43,16 @@
             <x-heading :href="route('sale')" link="Sve akcije">Akcije</x-heading>
             <div class="grid gap-4.5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <article class="group relative flex min-h-150 md:min-h-135 flex-col justify-between overflow-hidden rounded-4xl bg-deal p-6 md:p-11">
-                    @if ($main->imageUrl())<img src="{{ $main->imageUrl() }}" alt="" loading="lazy" class="absolute bottom-6 right-6 h-[52%] w-[calc(100%-3rem)] rounded-3xl bg-white object-contain p-4 max-md:bottom-48 max-md:h-52 md:bottom-11 md:right-11 md:h-[64%] md:w-[52%]">@endif
+                    @if ($main->imageUrl())<img src="{{ $main->imageUrl() }}" alt="" loading="lazy" class="absolute bottom-6 right-6 h-[52%] w-[calc(100%-3rem)] rounded-3xl bg-white object-contain p-4 max-md:bottom-56 max-md:h-52 md:bottom-11 md:right-11 md:h-[64%] md:w-[52%]">@endif
                     <h3 class="relative max-w-[14em] text-[clamp(28px,3.2vw,46px)] font-bold leading-none tracking-[-0.04em]"><a href="{{ $main->url() }}">{{ $main->name }}</a></h3>
-                    <div class="relative flex flex-col items-start gap-3.5"><div><s class="text-lg">{{ Text::km($main->price) }}</s><span class="block text-[clamp(38px,4.2vw,56px)] font-bold leading-none tracking-[-0.04em]">{{ Text::km($main->sale_price) }}</span></div><button type="button" @click="$store.cart.add({{ $main->id }})" class="btn bg-ink">Dodaj u košaricu</button></div>
+                    <div class="relative flex flex-col items-start gap-3.5"><div><s class="text-lg">{{ Text::km($main->price) }}</s><span class="block text-[clamp(38px,4.2vw,56px)] font-bold leading-none tracking-[-0.04em]">{{ Text::km($main->sale_price) }}</span><x-lowest-price :product="$main" class="mt-2 block max-w-[15em] text-sm !text-ink" /></div><button type="button" @click="$store.cart.add({{ $main->id }})" class="btn bg-ink">Dodaj u košaricu</button></div>
                 </article>
                 <div class="flex flex-col gap-4.5">
                     @foreach ($sale->skip(1) as $product)
                         <a href="{{ $product->url() }}" class="group relative flex min-h-62 flex-1 flex-col justify-between overflow-hidden rounded-4xl bg-tile p-6">
                             @if ($product->imageUrl())<img src="{{ $product->imageUrl() }}" alt="" loading="lazy" class="absolute bottom-[8%] right-0 h-[62%] w-[56%] object-contain mix-blend-multiply transition duration-500 group-hover:scale-105">@endif
                             <h3 class="relative text-xl font-semibold leading-tight">{{ $product->name }}</h3>
-                            <span class="relative flex flex-col items-start"><s class="text-muted">{{ Text::km($product->price) }}</s><span class="rounded-lg bg-deal px-2.5 py-0.5 text-2xl font-bold tracking-tight">{{ Text::km($product->sale_price) }}</span></span>
+                            <span class="relative flex flex-col items-start"><s class="text-muted">{{ Text::km($product->price) }}</s><span class="rounded-lg bg-deal px-2.5 py-0.5 text-2xl font-bold tracking-tight">{{ Text::km($product->sale_price) }}</span><x-lowest-price :$product class="mt-1.5 max-w-[9em] text-sm leading-tight" /></span>
                         </a>
                     @endforeach
                 </div>

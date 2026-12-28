@@ -11,6 +11,7 @@
             <p class="[overflow-wrap:anywhere]">{{ $order->name }}<br>{{ $order->address }}<br>{{ $order->postal_code }} {{ $order->city }}<br>{{ $order->phone }}</p>
             @foreach ($order->items as $item)<div class="flex items-center gap-3.5"><img src="{{ $item->product?->imageUrl() ?? '/favicon.svg' }}" alt="" class="size-21 shrink-0 rounded-[22px] bg-white object-contain p-1.5"><div class="min-w-0 flex-1"><span class="block font-medium leading-tight">{{ $item->name }}</span>Količina: {{ $item->quantity }}</div><span class="whitespace-nowrap font-bold">{{ Text::km($item->total) }}</span></div>@endforeach
             <p>Nešto nije točno? Nazovi <a href="{{ \App\Support\Shop::phoneLink() }}" class="font-semibold underline">{{ \App\Support\Shop::phone() }}</a>.</p>
+            <p>Ako se predomisliš, možeš odustati: <a href="{{ route('withdrawal', ['narudzba' => $order->number]) }}" class="font-semibold underline">Raskid ugovora</a>.</p>
         </div>
     </div>
 </x-layout>
