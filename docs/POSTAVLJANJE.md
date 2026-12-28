@@ -2,7 +2,7 @@
 
 Upute su za hosting s cPanelom. Računaj da ti trebaju: domena pikni.com.hr spojena na hosting, PHP 8.3 ili noviji i jedna MySQL ili MariaDB baza.
 
-**Važno:** ako u `public_html` već postoji druga stranica, stani i javi. Paket donosi svoju datoteku `.htaccess` i zamijenio bi postojeću.
+**Važno:** otvori cPanel hostinga na kojem je pikni.com.hr, a ne onaj na kojem je Baterishop. Ako u `public_html` već postoji druga stranica, stani i javi. Paket donosi svoju datoteku `.htaccess` i zamijenio bi postojeću.
 
 ## 1. Pripremi hosting
 
