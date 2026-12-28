@@ -1,4 +1,4 @@
-{{-- Stilovi su u oznakama jer administracija ne koristi CSS trgovine. --}}
+{{-- Zajednički izgled je u public/css/administracija.css, jer administracija ne koristi CSS trgovine. --}}
 <x-filament-panels::page>
     @script
         <script>
@@ -58,7 +58,7 @@
                         if (registration?.active) return registration;
                         await new Promise((done) => setTimeout(done, 200));
                     }
-                    throw new Error('preglednik nije pokrenuo obavještenja. Osvježi stranicu i pokušaj ponovo.');
+                    throw new Error('preglednik nije pokrenuo obavijesti. Osvježi stranicu i pokušaj ponovno.');
                 },
             }));
         </script>
@@ -67,22 +67,22 @@
     <div x-data="phoneApp(@js($key))" style="display:grid;gap:1.5rem">
         <x-filament::section heading="1. Dodaj na početni ekran">
             <div x-show="install" x-cloak style="margin-bottom:1rem"><x-filament::button x-on:click="install.prompt()">Instaliraj aplikaciju</x-filament::button></div>
-            <p><strong>Android (Chrome):</strong> otvori meni s tri tačkice, pa „Dodaj na početni ekran“ i „Instaliraj“.</p>
-            <p style="margin-top:.5rem"><strong>iPhone (Safari, iOS 16.4 ili noviji):</strong> klikni Podijeli, pa „Dodaj na početni ekran“. Zatim otvori aplikaciju s početnog ekrana i tu uključi obavještenja.</p>
+            <p><strong>Android (Chrome):</strong> otvori izbornik s tri točkice, pa „Dodaj na početni ekran“ i „Instaliraj“.</p>
+            <p style="margin-top:.5rem"><strong>iPhone (Safari, iOS 16.4 ili noviji):</strong> klikni Podijeli, pa „Dodaj na početni ekran“. Zatim otvori aplikaciju s početnog ekrana i tu uključi obavijesti.</p>
             <p style="margin-top:.5rem;opacity:.75">Kod prijave označi „Zapamti me“, da te aplikacija ne odjavljuje svaki dan.</p>
         </x-filament::section>
 
-        <x-filament::section heading="2. Uključi obavještenja" description="Uključuju se posebno na svakom telefonu ili računaru.">
+        <x-filament::section heading="2. Uključi obavijesti" description="Uključuju se posebno na svakom telefonu ili računalu.">
             <div wire:ignore>
                 <p x-show="state === 'loading'">Provjeravam ovaj uređaj…</p>
-                <p x-show="state === 'on'" x-cloak style="font-weight:600;color:#15803d">Na ovom uređaju su uključena.</p>
+                <p x-show="state === 'on'" x-cloak style="font-weight:600;color:var(--success-700)">Na ovom uređaju su uključena.</p>
                 <p x-show="state === 'iphone'" x-cloak>Na iPhoneu prvo dodaj aplikaciju na početni ekran i otvori je odatle.</p>
-                <p x-show="state === 'unsupported'" x-cloak>Ovaj preglednik ne podržava obavještenja. Koristi Chrome.</p>
-                <p x-show="state === 'denied'" x-cloak>Obavještenja su blokirana za ovu stranicu. Dozvoli ih u postavkama preglednika, pa osvježi stranicu.</p>
-                <p x-show="error" x-text="error" x-cloak role="alert" style="font-weight:600;color:#dc2626"></p>
+                <p x-show="state === 'unsupported'" x-cloak>Ovaj preglednik ne podržava obavijesti. Koristi Chrome.</p>
+                <p x-show="state === 'denied'" x-cloak>Obavijesti su blokirane za ovu stranicu. Dopusti ih u postavkama preglednika, pa osvježi stranicu.</p>
+                <p x-show="error" x-text="error" x-cloak role="alert" style="font-weight:600;color:var(--danger-600)"></p>
                 <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.75rem">
                     <span x-show="state === 'off'" x-cloak><x-filament::button x-on:click="turnOn()" x-bind:disabled="busy">Uključi na ovom uređaju</x-filament::button></span>
-                    <span x-show="state === 'on'" x-cloak><x-filament::button wire:click="test">Pošalji probno obavještenje</x-filament::button></span>
+                    <span x-show="state === 'on'" x-cloak><x-filament::button wire:click="test">Pošalji probnu obavijest</x-filament::button></span>
                     <span x-show="state === 'on'" x-cloak><x-filament::button color="gray" x-on:click="turnOff()">Isključi na ovom uređaju</x-filament::button></span>
                 </div>
             </div>
@@ -95,7 +95,7 @@
                     <x-filament::button size="sm" color="gray" wire:click="remove({{ $device->id }})">Ukloni</x-filament::button>
                 </div>
             @empty
-                <p>Obavještenja još nisu uključena ni na jednom uređaju.</p>
+                <p>Obavijesti još nisu uključene ni na jednom uređaju.</p>
             @endforelse
         </x-filament::section>
     </div>

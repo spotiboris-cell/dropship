@@ -28,6 +28,6 @@ return [
     // Karakteristike koje se čitaju iz naziva: ['napon' => ['name' => 'Napon', 'units' => ['V']]].
     'specs' => [],
 
-    // Savjet na kraju opisa, prvi koji odgovara nazivu: ['punja|adapter' => 'Prije narudžbe uporedi napon.'].
+    // Savjet na kraju opisa, prvi koji odgovara nazivu: ['punja|adapter' => 'Prije narudžbe usporedi napon.'].
     'advice' => [],
 ];

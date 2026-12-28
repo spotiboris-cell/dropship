@@ -18,6 +18,6 @@ class CountryChart extends PeriodChart
 
     protected function getData(): array
     {
-        return $this->bars('Posjetioci', (new VisitReport($this->period()))->countries());
+        return $this->bars('Posjetitelji', (new VisitReport($this->period()))->countries());
     }
 }

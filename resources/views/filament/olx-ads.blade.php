@@ -1,14 +1,14 @@
-{{-- Stilovi su u oznakama jer administracija ne koristi CSS trgovine. --}}
+{{-- Zajednički izgled je u public/css/administracija.css, jer administracija ne koristi CSS trgovine. --}}
 <x-filament-panels::page>
     <x-filament::section>
         <p><strong>Automatsko dodavanje: {{ $auto ? 'uključeno' : 'isključeno' }}.</strong>
             Zadnja provjera: {{ $checkedAt ? $checkedAt->format('d. m. Y. H:i') : 'još nije bilo' }}.</p>
-        @if ($error)<p role="alert" style="margin-top:.5rem;font-weight:600;color:#dc2626">{{ $error }}</p>@endif
+        @if ($error)<p role="alert" style="margin-top:.5rem;font-weight:600;color:var(--danger-600)">{{ $error }}</p>@endif
         <p style="margin-top:.5rem;opacity:.75">Novi oglas s OLX-a postaje proizvod s istim nazivom, cijenom, opisom i fotografijama. Kad cijena, fotografija ili kategorija nije sigurna, ili kad kategorije još nema u webshopu, proizvod ostaje skriven i čeka te pod Proizvodi, filter „Za provjeru“.</p>
         @if ($isLate)
             <div style="margin-top:1rem">
-                <p style="font-weight:600;color:#b45309">Automatska provjera ne radi. U cPanelu otvori Cron Jobs, izaberi „Twice Per Hour“ i u polje Command zalijepi:</p>
-                <code style="display:block;margin-top:.5rem;padding:.75rem;border:1px solid rgba(138,152,165,.4);border-radius:.5rem;overflow-wrap:anywhere;user-select:all">{{ $command }}</code>
+                <p style="font-weight:600;color:var(--warning-700)">Automatska provjera ne radi. U cPanelu otvori Cron Jobs, odaberi „Twice Per Hour“ i u polje Command zalijepi:</p>
+                <code style="display:block;margin-top:.5rem;padding:.75rem;border:1px solid var(--adm-line-strong);border-radius:.5rem;overflow-wrap:anywhere;user-select:all">{{ $command }}</code>
             </div>
         @endif
     </x-filament::section>
@@ -18,7 +18,7 @@
         <x-filament::section :heading="$import['is_done'] ? 'Uvoz je završen' : 'Uvoz traje'">
             @unless ($import['is_done'])
                 <div wire:poll.1s.keep-alive="importStep"></div>
-                <progress value="{{ $checked }}" max="{{ max(1, $import['total']) }}" aria-label="Napredak uvoza" style="width:100%;height:.75rem;accent-color:{{ config('shop.admin_color') }}"></progress>
+                <x-admin::progress label="Napredak uvoza" :value="$checked" :max="$import['total']" style="margin-bottom:.75rem" />
             @endunless
             <p>Pregledano: <strong>{{ $checked }} od {{ $import['total'] }}</strong>. Uvezeno: <strong>{{ $import['added'] }}</strong>. Već u webshopu: {{ $import['linked'] }}. Preskočeno: {{ $import['skipped'] }}. Nije uspjelo: {{ $import['failed'] }}.</p>
             @if ($import['is_done'])
@@ -35,11 +35,11 @@
             <x-slot name="afterHeader">{{ $this->createBrandsAction }}</x-slot>
             <div style="max-height:32rem;overflow-y:auto">
                 @foreach ($proposals as $proposal)
-                    <div wire:key="prijedlog-{{ $proposal->id }}" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem 1.5rem;padding:.85rem 0;{{ $loop->first ? '' : 'border-top:1px solid rgba(138,152,165,.25)' }}">
+                    <div wire:key="prijedlog-{{ $proposal->id }}" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem 1.5rem;padding:.85rem 0;{{ $loop->first ? '' : 'border-top:1px solid var(--adm-line)' }}">
                         <div style="flex:1 1 18rem;min-width:0;overflow-wrap:anywhere">
                             <p>{{ $proposal->isBrand() ? 'Nova marka' : 'Nova kategorija' }}: <strong>{{ $proposal->label() }}</strong></p>
                             @if (! $proposal->isBrand())<p style="opacity:.7">Na OLX-u: {{ $proposal->name }}</p>@endif
-                            <p style="opacity:.7">{{ $proposal->ads->count() === 1 ? 'Artikal' : 'Artikala '.$proposal->ads->count() }}: {{ $proposal->ads->take(3)->pluck('title')->join(', ') }}{{ $proposal->ads->count() > 3 ? '…' : '' }}</p>
+                            <p style="opacity:.7">{{ $proposal->ads->count() === 1 ? 'Artikl' : 'Artikala '.$proposal->ads->count() }}: {{ $proposal->ads->take(3)->pluck('title')->join(', ') }}{{ $proposal->ads->count() > 3 ? '…' : '' }}</p>
                         </div>
                         <div style="display:flex;flex-wrap:wrap;gap:.5rem">
                             {{ ($this->createProposalAction)(['id' => $proposal->id]) }}

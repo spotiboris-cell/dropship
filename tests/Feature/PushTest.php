@@ -33,9 +33,9 @@ class PushTest extends TestCase
 
     private function placeOrder(): void
     {
-        $this->postJson('/korpa', ['id' => $this->product()->id]);
+        $this->postJson('/kosarica', ['id' => $this->product()->id]);
         $this->post('/narudzba', [
-            'name' => 'Test Kupac', 'phone' => '065 123 456', 'address' => 'Ulica 1', 'postal_code' => '78000', 'city' => 'Banja Luka', 'token' => (string) Str::uuid(),
+            'name' => 'Test Kupac', 'phone' => '091 234 5678', 'address' => 'Ulica 1', 'postal_code' => '10000', 'city' => 'Zagreb', 'token' => (string) Str::uuid(),
         ])->assertRedirect();
     }
 
@@ -100,7 +100,7 @@ class PushTest extends TestCase
 
         $this->actingAs($this->user('operater'));
         $this->getJson('/admin/zadnja-narudzba')->assertOk()->assertDontSee('Kupac')->assertJson([
-            'title' => "Nova narudžba $order->number", 'body' => '62,00 KM, Banja Luka. Ukupno novih: 1', 'url' => "/admin/orders/$order->id",
+            'title' => "Nova narudžba $order->number", 'body' => '56,00 €, Zagreb. Ukupno novih: 1', 'url' => "/admin/orders/$order->id",
         ]);
     }
 
@@ -111,9 +111,9 @@ class PushTest extends TestCase
         $this->actingAs($this->user('operater'));
         $this->get('/admin/aplikacija')->assertOk()->assertSee('admin.webmanifest');
 
-        $page = Livewire::test(PhoneApp::class)->call('enable', self::PHONE)->call('enable', self::PHONE)->call('test')->assertNotified('Probno obavještenje je poslano.');
+        $page = Livewire::test(PhoneApp::class)->call('enable', self::PHONE)->call('enable', self::PHONE)->call('test')->assertNotified('Probna obavijest je poslana.');
         Http::assertSentCount(1);
-        $this->getJson('/admin/zadnja-narudzba')->assertJsonPath('title', 'Obavještenja rade');
+        $this->getJson('/admin/zadnja-narudzba')->assertJsonPath('title', 'Obavijesti rade');
 
         $page->call('remove', $other->id)->call('remove', PushDevice::firstWhere('user_id', auth()->id())->id);
         $this->assertSame([$other->id], PushDevice::pluck('id')->all());

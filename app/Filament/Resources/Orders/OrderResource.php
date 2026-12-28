@@ -24,7 +24,6 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -47,7 +46,7 @@ class OrderResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Prodaja';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingBag;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-shopping-bag';
 
     protected static ?string $recordTitleAttribute = 'number';
 
@@ -101,11 +100,11 @@ class OrderResource extends Resource
                     TextEntry::make('total')->label('Iznos')->formatStateUsing(fn ($state) => Text::km($state)),
                 ]),
             ]),
-            Section::make('Historija')->columnSpanFull()->collapsed()->schema([
+            Section::make('Povijest')->columnSpanFull()->collapsed()->schema([
                 RepeatableEntry::make('history')->hiddenLabel()->columns(3)->schema([
                     TextEntry::make('to')->label('Status')->badge(),
                     TextEntry::make('created_at')->label('Kada')->dateTime('d. m. Y. H:i'),
-                    TextEntry::make('user.name')->label('Ko')->placeholder('Kupac'),
+                    TextEntry::make('user.name')->label('Tko')->placeholder('Kupac'),
                 ]),
             ]),
         ]);
@@ -138,9 +137,9 @@ class OrderResource extends Resource
             ])
             ->recordActions([ViewAction::make()->iconButton(), ActionGroup::make([self::labelAction(), self::deleteAction()])])
             ->toolbarActions([
-                BulkAction::make('labels')->label('Naljepnice')->icon(Heroicon::OutlinedPrinter)
+                BulkAction::make('labels')->label('Naljepnice')->icon('lucide-printer')
                     ->action(fn (Collection $records, ListOrders $livewire) => $livewire->redirect(self::labelUrl($records->modelKeys()))),
-                BulkAction::make('status')->label('Promijeni status')->icon(Heroicon::OutlinedArrowPath)->color('gray')
+                BulkAction::make('status')->label('Promijeni status')->icon('lucide-refresh-cw')->color('gray')
                     ->schema([self::statusSelect()])
                     ->action(function (Collection $records, array $data) {
                         $records->each(fn (Order $order) => self::changeStatus($order, $data['status'], notify: false));
@@ -150,6 +149,8 @@ class OrderResource extends Resource
                             : Notification::make()->danger()->persistent()->title('Nije promijenjeno: '.$failed->implode(', '))->body('Na zalihi nema dovoljno proizvoda.')->send();
                     })->deselectRecordsAfterCompletion(),
             ])
+            ->emptyStateHeading('Nema narudžbi')
+            ->emptyStateDescription('Nove narudžbe se pojavljuju ovdje čim ih kupci pošalju.')
             ->defaultSort('id', 'desc');
     }
 
@@ -179,13 +180,13 @@ class OrderResource extends Resource
 
     public static function labelAction(): Action
     {
-        return Action::make('label')->label('Naljepnica')->icon(Heroicon::OutlinedPrinter)->color('gray')
+        return Action::make('label')->label('Naljepnica')->icon('lucide-printer')->color('gray')
             ->url(fn (Order $record) => self::labelUrl([$record->id]))->openUrlInNewTab();
     }
 
     public static function deleteAction(): Action
     {
-        return Action::make('delete')->label('Obriši')->icon(Heroicon::OutlinedTrash)->color('danger')
+        return Action::make('delete')->label('Obriši')->icon('lucide-trash-2')->color('danger')
             ->visible(fn (Order $record) => auth()->user()->isAdmin() && $record->status->canBeDeleted())
             ->requiresConfirmation()
             ->modalHeading(fn (Order $record) => "Obrisati narudžbu $record->number?")

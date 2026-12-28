@@ -7,7 +7,7 @@ use App\Services\VisitReport;
 
 class PlaceChart extends PeriodChart
 {
-    protected ?string $heading = 'Gradovi u BiH';
+    protected ?string $heading = 'Gradovi u Hrvatskoj';
 
     protected bool $isHorizontal = true;
 
@@ -18,6 +18,6 @@ class PlaceChart extends PeriodChart
 
     protected function getData(): array
     {
-        return $this->bars('Posjetioci', (new VisitReport($this->period()))->cities());
+        return $this->bars('Posjetitelji', (new VisitReport($this->period()))->cities());
     }
 }

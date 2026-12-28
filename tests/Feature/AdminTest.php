@@ -137,7 +137,7 @@ class AdminTest extends TestCase
     {
         $product = $this->product();
         $order = app(OrderService::class)->place([
-            'name' => 'Test Kupac', 'phone' => '065123456', 'email' => null, 'address' => 'Ulica 1', 'postal_code' => '78000', 'city' => 'Banja Luka', 'note' => null,
+            'name' => 'Test Kupac', 'phone' => '0912345678', 'email' => null, 'address' => 'Ulica 1', 'postal_code' => '10000', 'city' => 'Zagreb', 'note' => null,
         ], [$product->id => 2], (string) Str::uuid());
         $this->actingAs($this->user('operater'));
 

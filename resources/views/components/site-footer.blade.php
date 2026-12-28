@@ -7,7 +7,7 @@
                 <a href="mailto:{{ \App\Support\Shop::email() }}" class="mt-3 text-soft">{{ \App\Support\Shop::email() }}</a>
                 <span class="text-soft">{{ \App\Models\Setting::get('hours') }}</span>
             </div>
-            <div><h2 class="mb-2 font-semibold">Kupovina</h2><a class="foot" href="{{ route('categories') }}">Sve kategorije</a><a class="foot" href="{{ route('sale') }}">Akcije</a></div>
+            <div><h2 class="mb-2 font-semibold">Kupnja</h2><a class="foot" href="{{ route('categories') }}">Sve kategorije</a><a class="foot" href="{{ route('sale') }}">Akcije</a></div>
             <div><h2 class="mb-2 font-semibold">Informacije</h2>
                 @foreach ($pages as $page)
                     <a class="foot" href="{{ route('page', $page->slug) }}">{{ $page->title }}</a>

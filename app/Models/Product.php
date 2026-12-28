@@ -138,7 +138,7 @@ class Product extends Model
     /** Adresa proizvoda napravljena od naziva, koju još niko ne koristi. */
     public static function freeSlug(string $name): string
     {
-        $base = Str::limit(Str::slug($name) ?: 'artikal', 230, '');
+        $base = Str::limit(Str::slug($name) ?: 'artikl', 230, '');
         for ($slug = $base, $i = 2; self::where('slug', $slug)->exists(); $i++) {
             $slug = "$base-$i";
         }

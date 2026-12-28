@@ -26,8 +26,8 @@ class OrderTest extends TestCase
     private function form(array $data = []): array
     {
         return $data + [
-            'name' => 'Test Kupac', 'phone' => '065 123 456', 'address' => 'Ulica 1', 'postal_code' => '78000',
-            'city' => 'Banja Luka', 'email' => '', 'note' => '', 'token' => (string) Str::uuid(),
+            'name' => 'Test Kupac', 'phone' => '091 234 5678', 'address' => 'Ulica 1', 'postal_code' => '10000',
+            'city' => 'Zagreb', 'email' => '', 'note' => '', 'token' => (string) Str::uuid(),
         ];
     }
 
@@ -40,17 +40,17 @@ class OrderTest extends TestCase
     {
         Mail::fake();
         Setting::create(['key' => 'order_email', 'label' => 'E-mail', 'value' => 'trgovina@primjer.test']);
-        $product = $this->product(['price' => 50, 'sale_price' => 45]);
-        $this->postJson('/korpa', ['id' => $product->id, 'quantity' => 2])->assertOk()->assertJsonPath('count', 2);
+        $product = $this->product(['price' => 40, 'sale_price' => 35]);
+        $this->postJson('/kosarica', ['id' => $product->id, 'quantity' => 2])->assertOk()->assertJsonPath('count', 2);
 
         $this->post('/narudzba', $this->form(['email' => 'kupac@primjer.test']))->assertRedirect();
 
         $order = Order::with('items')->sole();
-        $this->assertSame(['90.00', '12.00', '102.00'], [$order->subtotal, $order->delivery_fee, $order->total]);
+        $this->assertSame(['70.00', '6.00', '76.00'], [$order->subtotal, $order->delivery_fee, $order->total]);
         $this->assertSame(3, $product->refresh()->stock);
         $this->assertSame(-2, StockMovement::sole()->change);
         $this->get("/narudzba/$order->checkout_token")->assertOk()->assertSee($order->number);
-        $this->getJson('/korpa')->assertJsonPath('count', 0);
+        $this->getJson('/kosarica')->assertJsonPath('count', 0);
         Mail::assertSent(NewOrder::class, 'trgovina@primjer.test');
         Mail::assertSent(OrderReceived::class, 'kupac@primjer.test');
     }
@@ -59,7 +59,7 @@ class OrderTest extends TestCase
     {
         Mail::fake();
         Setting::create(['key' => 'order_email', 'label' => 'E-mail', 'value' => 'a@primjer.test, b@primjer.test;a@primjer.test']);
-        $this->postJson('/korpa', ['id' => $this->product()->id]);
+        $this->postJson('/kosarica', ['id' => $this->product()->id]);
 
         $this->post('/narudzba', $this->form())->assertRedirect();
 
@@ -76,7 +76,7 @@ class OrderTest extends TestCase
         Setting::create(['key' => 'order_email', 'label' => 'E-mail', 'value' => 'a@primjer.test, b@primjer.test']);
         Mail::shouldReceive('to')->times($attempts)->andReturnSelf();
         Mail::shouldReceive('send')->times($attempts)->andThrow(new $error('greška', 550));
-        $this->postJson('/korpa', ['id' => $this->product()->id]);
+        $this->postJson('/kosarica', ['id' => $this->product()->id]);
 
         $this->post('/narudzba', $this->form())->assertRedirect()->assertSessionHasNoErrors();
 
@@ -87,15 +87,15 @@ class OrderTest extends TestCase
     {
         $order = app(OrderService::class)->place($this->contact(), [$this->product()->id => 1], (string) Str::uuid());
 
-        (new NewOrder($order))->assertSeeInHtml('065 123 456');
-        (new OrderReceived($order))->assertSeeInHtml('62');
+        (new NewOrder($order))->assertSeeInHtml('091 234 5678');
+        (new OrderReceived($order))->assertSeeInHtml('56');
     }
 
     public function test_same_form_twice_makes_one_order(): void
     {
         $product = $this->product();
         $form = $this->form();
-        $this->postJson('/korpa', ['id' => $product->id]);
+        $this->postJson('/kosarica', ['id' => $product->id]);
 
         $first = $this->post('/narudzba', $form);
         $this->post('/narudzba', $form)->assertRedirect($first->headers->get('Location'));
@@ -122,15 +122,15 @@ class OrderTest extends TestCase
     public function test_free_delivery_uses_admin_settings(): void
     {
         $product = $this->product(['price' => 80]);
-        $this->postJson('/korpa', ['id' => $product->id, 'quantity' => 2])->assertJsonPath('delivery', 'Besplatna');
+        $this->postJson('/kosarica', ['id' => $product->id, 'quantity' => 2])->assertJsonPath('delivery', 'Besplatna');
 
         Setting::create(['key' => 'free_delivery_over', 'label' => 'x', 'value' => '500']);
-        $this->getJson('/korpa')->assertJsonPath('delivery', '12,00 KM');
+        $this->getJson('/kosarica')->assertJsonPath('delivery', '6,00 €');
     }
 
     public function test_invalid_form_is_rejected(): void
     {
-        $this->postJson('/korpa', ['id' => $this->product()->id]);
+        $this->postJson('/kosarica', ['id' => $this->product()->id]);
 
         $this->post('/narudzba', $this->form(['name' => '', 'phone' => '12', 'postal_code' => '78']))
             ->assertSessionHasErrors(['name', 'phone', 'postal_code']);
@@ -163,7 +163,7 @@ class OrderTest extends TestCase
         for ($i = 0; $i < 25; $i++) {
             $this->getJson('/pretraga/prijedlozi?q=abc')->assertOk();
         }
-        $this->postJson('/korpa', ['id' => $this->product()->id]);
+        $this->postJson('/kosarica', ['id' => $this->product()->id]);
 
         $this->post('/narudzba', $this->form())->assertRedirectContains('/narudzba/');
         $this->assertSame(1, Order::count());
@@ -175,6 +175,6 @@ class OrderTest extends TestCase
             $this->post('/narudzba', []);
         }
 
-        $this->post('/narudzba', [])->assertTooManyRequests()->assertSee('Sačekaj minutu');
+        $this->post('/narudzba', [])->assertTooManyRequests()->assertSee('Pričekaj minutu');
     }
 }

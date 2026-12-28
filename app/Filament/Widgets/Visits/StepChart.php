@@ -18,6 +18,6 @@ class StepChart extends PeriodChart
 
     protected function getData(): array
     {
-        return $this->bars('Posjetioci', (new VisitReport($this->period()))->steps());
+        return $this->bars('Posjetitelji', (new VisitReport($this->period()))->steps());
     }
 }

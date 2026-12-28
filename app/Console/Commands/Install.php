@@ -15,7 +15,7 @@ class Install extends Command
 {
     protected $signature = 'shop:install';
 
-    protected $description = 'Pravi tabele, početne postavke i administratora iz podataka u .env';
+    protected $description = 'Pravi tablice, početne postavke i administratora iz podataka u .env';
 
     public function handle(): int
     {
@@ -59,7 +59,7 @@ class Install extends Command
         $password = (string) config('shop.admin_password');
 
         if (! filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($password) < 12) {
-            $this->error('Administrator nije napravljen. Upiši ADMIN_EMAIL i ADMIN_PASSWORD (najmanje 12 znakova) u .env pa pokreni zadatak ponovo.');
+            $this->error('Administrator nije napravljen. Upiši ADMIN_EMAIL i ADMIN_PASSWORD (najmanje 12 znakova) u .env pa pokreni zadatak ponovno.');
 
             return false;
         }

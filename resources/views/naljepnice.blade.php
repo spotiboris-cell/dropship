@@ -1,6 +1,6 @@
 @use('App\Support\Text')
 <!doctype html>
-<html lang="bs">
+<html lang="hr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -38,20 +38,20 @@
 </head>
 <body>
     <nav>
-        <button type="button" onclick="print()">Štampaj</button>
+        <button type="button" onclick="print()">Ispiši</button>
         @foreach ([['10 × 15 cm', null, ! $sheet], ['A4, četiri na listu', 'a4', $sheet]] as [$name, $format, $current])
             <a href="{{ route('filament.admin.labels', array_filter(['narudzbe' => implode(',', $ids), 'format' => $format])) }}" @if ($current) aria-current="true" @endif>{{ $name }}</a>
         @endforeach
         <a href="{{ App\Filament\Resources\Orders\OrderResource::getUrl() }}">Narudžbe</a>
-        <p>Pri štampanju izaberi veličinu papira {{ $sheet ? 'A4' : '100 × 150 mm' }}, razmjeru 100 % i bez margina.</p>
+        <p>Pri ispisu odaberi veličinu papira {{ $sheet ? 'A4' : '100 × 150 mm' }}, razmjeru 100 % i bez margina.</p>
     </nav>
     <main>
         @foreach ($orders->chunk($sheet ? 4 : 1) as $page)
             <div class="sheet {{ $sheet ? 'a4' : '' }}">
                 @foreach ($page as $order)
                     <section class="label">
-                        <div class="part"><span class="small">Pošiljalac</span><strong>{{ $sender['name'] }}</strong><br>{{ $sender['address'] }}<br>Tel. {{ $sender['phone'] }}</div>
-                        <div class="part to"><span class="small">Primalac</span><strong>{{ $order->name }}</strong>{{ $order->address }}<br><b>{{ $order->postal_code }} {{ $order->city }}</b><br>Tel. <b>{{ $order->phone }}</b></div>
+                        <div class="part"><span class="small">Pošiljatelj</span><strong>{{ $sender['name'] }}</strong><br>{{ $sender['address'] }}<br>Tel. {{ $sender['phone'] }}</div>
+                        <div class="part to"><span class="small">Primatelj</span><strong>{{ $order->name }}</strong>{{ $order->address }}<br><b>{{ $order->postal_code }} {{ $order->city }}</b><br>Tel. <b>{{ $order->phone }}</b></div>
                         <div class="part cod"><span class="small">Otkupnina</span>{{ Text::km($order->total) }}</div>
                         @if ($order->note)<div class="part note"><span class="small">Napomena kupca</span>{{ $order->note }}</div>@endif
                         <div class="foot"><span>Narudžba <b>{{ $order->number }}</b></span><span>{{ (int) $order->items_sum_quantity }} kom.</span><span>{{ $order->created_at->format('d. m. Y.') }}</span></div>

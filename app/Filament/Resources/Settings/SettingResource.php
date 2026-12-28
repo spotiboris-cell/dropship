@@ -12,7 +12,6 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use UnitEnum;
@@ -27,26 +26,30 @@ class SettingResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Postavke trgovine';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Podešavanja';
+    protected static ?string $navigationLabel = 'Postavke trgovine';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Postavke';
 
     protected static ?int $navigationSort = 1;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-settings';
 
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
             TextInput::make('value')->label(fn (Setting $record) => $record->label)->required(fn (Setting $record) => ! in_array($record->key, Setting::OPTIONAL))->maxLength(fn (Setting $record) => $record->key === 'order_email' ? 1000 : 190)->columnSpanFull()
                 ->helperText(fn (Setting $record) => match ($record->key) {
-                    'order_email' => 'Za više primalaca odvoji adrese zarezom, najviše 10.',
-                    'olx_shop' => 'Npr. https://olx.ba/shops/naziv. Kad je upisana, u meniju se pojavi OLX oglasi.',
+                    'order_email' => 'Za više primatelja odvoji adrese zarezom, najviše 10.',
+                    'pdv' => 'HR i 11 znamenki, npr. HR12345678901.',
+                    'registar' => 'Npr. Trgovački sud u Zagrebu, MBS 080000000, temeljni kapital 2.500,00 € uplaćen u cijelosti, direktor Ime Prezime.',
+                    'olx_shop' => 'Npr. https://olx.ba/shops/naziv. Kad je upisana, u izborniku se pojavi OLX oglasi.',
                     default => null,
                 })
                 ->rules(fn (Setting $record) => match ($record->key) {
                     'delivery_fee', 'free_delivery_over' => ['numeric', 'min:0', 'max:10000'],
                     'return_days' => ['integer', 'min:14', 'max:365'],
-                    'jib' => ['digits:13'],
-                    'pdv' => ['digits:12'],
+                    'oib' => ['digits:11'],
+                    'pdv' => ['regex:/^HR\d{11}$/'],
                     'order_email' => [function (string $attribute, mixed $value, Closure $fail) {
                         $emails = Shop::orderEmails((string) $value);
                         $wrong = array_filter($emails, fn (string $email) => ! filter_var($email, FILTER_VALIDATE_EMAIL));

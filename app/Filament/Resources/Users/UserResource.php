@@ -12,7 +12,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use UnitEnum;
@@ -27,11 +26,11 @@ class UserResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Korisnici';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Podešavanja';
+    protected static string|UnitEnum|null $navigationGroup = 'Postavke';
 
     protected static ?int $navigationSort = 3;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-users';
 
     public static function form(Schema $schema): Schema
     {

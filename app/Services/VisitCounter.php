@@ -110,7 +110,7 @@ class VisitCounter
         return match (true) {
             (bool) preg_match('/ipad|tablet|android(?!.*mobile)/i', $agent) => 'Tablet',
             (bool) preg_match('/mobile|iphone|android/i', $agent) => 'Telefon',
-            default => 'Računar',
+            default => 'Računalo',
         };
     }
 }

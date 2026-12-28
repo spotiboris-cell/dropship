@@ -11,7 +11,6 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use UnitEnum;
@@ -26,11 +25,11 @@ class RedirectResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Preusmjerenja';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Podešavanja';
+    protected static string|UnitEnum|null $navigationGroup = 'Postavke';
 
     protected static ?int $navigationSort = 2;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowRightCircle;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-corner-up-right';
 
     public static function form(Schema $schema): Schema
     {
