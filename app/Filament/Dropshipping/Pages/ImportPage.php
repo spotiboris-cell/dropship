@@ -8,19 +8,22 @@ use App\Models\Dropshipping\SupplierCategory;
 use App\Models\Dropshipping\SupplierImport;
 use App\Services\Dropshipping\ExchangeRate;
 use App\Services\Dropshipping\Importer;
+use App\Services\Dropshipping\ImportPlan;
 use App\Services\Dropshipping\Suppliers\SupplierException;
 use App\Services\Dropshipping\Suppliers\Suppliers;
 use App\Support\Text;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
 use Illuminate\Support\Facades\Cache;
 
 class ImportPage extends Page
@@ -50,7 +53,7 @@ class ImportPage extends Page
 
     public function mount(): void
     {
-        $this->form->fill(['wanted' => 500, 'countries' => [], 'categories' => [], 'supplier' => Supplier::orderBy('id')->value('id')]);
+        $this->form->fill(['wanted' => 200, 'sort' => 'popular', 'countries' => [], 'categories' => [], 'supplier' => Supplier::orderBy('id')->value('id')]);
     }
 
     public function form(Schema $schema): Schema
@@ -70,8 +73,8 @@ class ImportPage extends Page
                 TextInput::make('cost_from')->label('Nabavna cijena od')->numeric()->minValue(0)->suffix($currency),
                 TextInput::make('cost_to')->label('Nabavna cijena do')->numeric()->minValue(0)->suffix($currency),
                 TextInput::make('min_stock')->label('Najmanja zaliha')->integer()->minValue(0)->placeholder('npr. 20'),
-                TextInput::make('wanted')->label('Najviše novih proizvoda')->integer()->minValue(1)->maxValue(Importer::MAX)->required()->helperText('Do '.number_format(Importer::MAX, 0, ',', '.').'.'),
-                Toggle::make('newest')->label('Najnoviji prvo'),
+                TextInput::make('wanted')->label('Najviše novih proizvoda')->integer()->minValue(1)->maxValue(Importer::MAX)->required()->helperText('Do '.number_format(Importer::MAX, 0, ',', '.').'. Dijeli se ravnomjerno na izabrane kategorije i skladišta.'),
+                Select::make('sort')->label('Prvo uvezi')->options(Importer::SORTS)->required()->selectablePlaceholder(false)->helperText('CJ ne objavljuje broj prodaja, samo koliko je puta proizvod objavljen u trgovinama.'),
             ]),
         ]);
     }
@@ -122,6 +125,7 @@ class ImportPage extends Page
     protected function getHeaderActions(): array
     {
         return [
+            $this->planAction(),
             Action::make('byId')->label('Uvezi po adresi ili šifri')->icon('lucide-link')->color('gray')
                 ->modalDescription('Upiši jednu ili više adresa proizvoda s CJ stranice, šifri (SKU) ili ID-jeva, svaku u novi red.')
                 ->modalSubmitActionLabel('Uvezi')
@@ -131,6 +135,40 @@ class ImportPage extends Page
                     $this->begin(['ids' => $ids], count($ids));
                 }),
         ];
+    }
+
+    private function planAction(): Action
+    {
+        $supplier = fn (): ?Supplier => Supplier::where('is_active', true)->where('status', Supplier::CONNECTED)->first();
+
+        return Action::make('plan')->label('Početni plan')->icon('lucide-list-checks')->color('gray')->modalWidth(Width::FourExtraLarge)
+            ->visible(fn () => $supplier() !== null)
+            ->modalHeading('Uvoz po kategorijama')
+            ->modalDescription(fn () => SupplierCategory::exists()
+                ? 'Za svaki red nastaje kategorija u webshopu i poseban uvoz. Proizvodi se ne objavljuju dok ih ne pregledaš.'
+                : 'Prvo preuzmi kategorije na ekranu Dobavljači, pa će se grupe ispuniti same.')
+            ->modalSubmitActionLabel('Pokreni uvoz')
+            ->fillForm(fn () => ['rows' => app(ImportPlan::class)->preset($supplier()), 'sort' => 'popular', 'min_stock' => 20, 'country' => null])
+            ->schema([
+                Repeater::make('rows')->hiddenLabel()->columns(['default' => 1, 'md' => 4])->addActionLabel('Dodaj kategoriju')->minItems(1)->maxItems(12)->reorderable(false)
+                    ->itemLabel(fn (array $state) => $state['name'] ?? null)->schema([
+                        TextInput::make('name')->label('Kategorija u webshopu')->required()->maxLength(190)->columnSpan(['md' => 3]),
+                        TextInput::make('wanted')->label('Proizvoda')->integer()->minValue(1)->maxValue(500)->required(),
+                        Select::make('groups')->label('Grupe dobavljača')->multiple()->searchable()->required()->options(fn () => app(ImportPlan::class)->groups($supplier()))->columnSpanFull(),
+                        TextInput::make('skip')->label('Preskoči potkategorije koje sadrže')->helperText('Engleske riječi odvojene zarezom.')->maxLength(500)->columnSpanFull(),
+                    ]),
+                Grid::make(['default' => 1, 'sm' => 3])->schema([
+                    Select::make('country')->label('Skladište')->options(fn () => $this->warehouses())->placeholder('Sva skladišta'),
+                    TextInput::make('min_stock')->label('Najmanja zaliha')->integer()->minValue(0),
+                    Select::make('sort')->label('Prvo uvezi')->options(Importer::SORTS)->required()->selectablePlaceholder(false),
+                ]),
+            ])
+            ->action(function (array $data) use ($supplier) {
+                $empty = app(ImportPlan::class)->start($supplier(), $data['rows'], ['countries' => array_filter([$data['country']]), 'min_stock' => $data['min_stock'], 'sort' => $data['sort']]);
+                $empty === []
+                    ? Notification::make()->success()->title('Uvoz je pokrenut.')->body('Radi u pozadini, možeš zatvoriti stranicu.')->send()
+                    : Notification::make()->warning()->persistent()->title('Dio plana nije pokrenut')->body('Nema nijedne potkategorije za: '.implode(', ', $empty).'.')->send();
+            });
     }
 
     public function stop(int $id): void
@@ -158,7 +196,7 @@ class ImportPage extends Page
 
     private function filters(): array
     {
-        return array_intersect_key($this->data, array_flip(['keyword', 'categories', 'countries', 'cost_from', 'cost_to', 'min_stock', 'newest']));
+        return array_intersect_key($this->data, array_flip(['keyword', 'categories', 'countries', 'cost_from', 'cost_to', 'min_stock', 'sort']));
     }
 
     private function supplier(): Supplier

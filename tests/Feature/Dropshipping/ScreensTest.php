@@ -25,6 +25,7 @@ use App\Services\OrderService;
 use App\Services\Payments;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
@@ -114,6 +115,35 @@ class ScreensTest extends AgentTestCase
         $this->assertSame(['ids' => ['P2']], SupplierImport::sole()->filters);
         $page->callAction('importAll');
         $this->assertSame('mouse', SupplierImport::latest('id')->first()->filters['keyword']);
+    }
+
+    public function test_import_plan_creates_categories_and_separate_imports(): void
+    {
+        Queue::fake();
+        $this->actingAs($this->user('admin'));
+        $this->cjAnswers['/product/globalWarehouseList'] = [['countryCode' => 'DE']];
+        foreach (['Pet Supplies > Pet Toys > Dog Toys', 'Pet Supplies > Pet Food > Dog Treats', 'Health, Beauty & Hair > Skin Care > Face Creams', 'Health, Beauty & Hair > Hair > Hair Brushes'] as $i => $path) {
+            $this->cj->categories()->create(['external_id' => "K$i", 'name' => Str::afterLast($path, '> '), 'path' => $path]);
+        }
+        foreach (range(10, 49) as $i) {
+            $this->cj->categories()->create(['external_id' => "S$i", 'name' => "Sport $i", 'path' => "Sports & Outdoors > Sport > Sport $i"]);
+        }
+        $forbidden = $this->cj->categories()->where('external_id', 'S10')->sole();
+        $forbidden->update(['rule' => SupplierCategory::FORBIDDEN]);
+
+        $row = fn (string $name, string $group, int $wanted, ?string $skip = null) => ['name' => $name, 'groups' => [$group], 'wanted' => $wanted, 'skip' => $skip];
+        Livewire::test(ImportPage::class)->mountAction('plan')
+            ->assertActionDataSet(fn (array $data) => array_sum(array_column($data['rows'], 'wanted')) === 198 && collect($data['rows'])->firstWhere('name', 'Kućni ljubimci')['groups'] === ['Pet Supplies'])
+            ->setActionData(['rows' => [$row('Beauty i njega', 'Health, Beauty & Hair', 27, 'skin care'), $row('Sport i fitness', 'Sports & Outdoors', 30), $row('Hrana', 'Pet Supplies > Pet Food', 5, 'treat')], 'country' => 'DE'])
+            ->callMountedAction()->assertHasNoActionErrors()->assertNotified('Dio plana nije pokrenut');
+
+        [$beauty, $sport] = SupplierImport::orderBy('id')->get()->all();
+        $this->assertSame([2, 27, 30, ['K3'], ['DE'], 'popular'], [SupplierImport::count(), $beauty->wanted, $sport->wanted, $beauty->filters['categories'], $beauty->filters['countries'], $beauty->filters['sort']]);
+        $this->assertCount(25, array_unique($sport->filters['categories']));
+        $this->assertNotContains('S10', $sport->filters['categories']);
+        $this->assertSame(['beauty-i-njega', 'sport-i-fitness'], Category::orderBy('position')->pluck('slug')->all());
+        $this->assertNull($this->cj->categories()->where('external_id', 'K2')->sole()->category_id);
+        $this->assertSame(39, SupplierCategory::where('category_id', Category::where('slug', 'sport-i-fitness')->value('id'))->count());
     }
 
     public function test_rules_settings_and_automations_are_saved(): void

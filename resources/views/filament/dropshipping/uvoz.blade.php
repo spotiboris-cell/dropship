@@ -24,6 +24,7 @@
                                     @if ($item['image'])<img src="{{ $item['image'] }}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;aspect-ratio:1;object-fit:contain;border-radius:.5rem;background:#fff">@endif
                                     <span style="font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">{{ $item['name'] }}</span>
                                     <span class="adm-muted" style="overflow-wrap:anywhere">{{ $item['sku'] }}</span>
+                                    @if (($item['listed'] ?? null) !== null)<span class="adm-muted">Objavljen {{ number_format($item['listed'], 0, ',', '.') }} puta</span>@endif
                                     <span style="margin-top:auto;display:flex;justify-content:space-between;gap:.5rem"><strong>{{ $item['cost'] === null ? '—' : ($rate ? Text::km(\App\Services\Dropshipping\ExchangeRate::toShop($item['cost'])) : number_format($item['cost'], 2, ',', '.').' $') }}</strong>@if ($item['stock'] !== null)<span class="adm-muted">{{ number_format($item['stock'], 0, ',', '.') }} kom.</span>@endif</span>
                                 </label>
                             @endforeach
