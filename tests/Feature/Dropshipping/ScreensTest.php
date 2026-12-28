@@ -68,6 +68,7 @@ class ScreensTest extends AgentTestCase
 
         $category = Category::create(['slug' => 'misevi', 'name' => 'Miševi']);
         $page->callTableAction('edit', $product, ['name' => 'Bežični miš', 'category_id' => $category->id, 'description' => 'Miš.'])->assertHasNoTableActionErrors();
+        $page->callTableAction('safety', $product, self::SAFETY)->assertHasNoTableActionErrors();
         $page->callTableAction('publish', $product);
         $this->assertTrue($product->refresh()->isPublished());
         $page->callTableAction('pause', $product);
@@ -134,7 +135,7 @@ class ScreensTest extends AgentTestCase
         $row = fn (string $name, string $group, int $wanted, ?string $skip = null) => ['name' => $name, 'groups' => [$group], 'wanted' => $wanted, 'skip' => $skip];
         Livewire::test(ImportPage::class)->mountAction('plan')
             ->assertActionDataSet(fn (array $data) => array_sum(array_column($data['rows'], 'wanted')) === 198 && collect($data['rows'])->firstWhere('name', 'Kućni ljubimci')['groups'] === ['Pet Supplies'])
-            ->setActionData(['rows' => [$row('Beauty i njega', 'Health, Beauty & Hair', 27, 'skin care'), $row('Sport i fitness', 'Sports & Outdoors', 30), $row('Hrana', 'Pet Supplies > Pet Food', 5, 'treat')], 'country' => 'DE'])
+            ->setActionData(['rows' => [$row('Beauty i njega', 'Health, Beauty & Hair', 27, 'skin care'), $row('Sport i fitness', 'Sports & Outdoors', 30), $row('Hrana', 'Pet Supplies > Pet Food', 5, 'treat')]])
             ->callMountedAction()->assertHasNoActionErrors()->assertNotified('Dio plana nije pokrenut');
 
         [$beauty, $sport] = SupplierImport::orderBy('id')->get()->all();
@@ -144,6 +145,22 @@ class ScreensTest extends AgentTestCase
         $this->assertSame(['beauty-i-njega', 'sport-i-fitness'], Category::orderBy('position')->pluck('slug')->all());
         $this->assertNull($this->cj->categories()->where('external_id', 'K2')->sole()->category_id);
         $this->assertSame(39, SupplierCategory::where('category_id', Category::where('slug', 'sport-i-fitness')->value('id'))->count());
+    }
+
+    public function test_safety_data_is_saved_for_one_and_many_products(): void
+    {
+        $this->actingAs($this->user('admin'));
+        $first = $this->published();
+        $second = $this->import('P2');
+
+        Livewire::test(CatalogPage::class)
+            ->callTableAction('safety', $first, ['manufacturer' => 'Bez kontakta'])->assertHasTableActionErrors(['manufacturer']);
+        Livewire::test(CatalogPage::class)
+            ->callTableAction('safety', $first, ['safety_warnings' => 'Držati dalje od djece.'] + self::SAFETY)->assertHasNoTableActionErrors()
+            ->callTableBulkAction('safetyMany', [$first, $second], ['manufacturer' => null, 'eu_responsible' => 'Novi zastupnik, www.primjer.test', 'safety_warnings' => null])->assertHasNoTableBulkActionErrors();
+
+        $this->assertSame(['Držati dalje od djece.', 'Novi zastupnik, www.primjer.test'], array_values($first->variants[0]->product->refresh()->only(['safety_warnings', 'eu_responsible'])));
+        $this->assertSame([null, 'Novi zastupnik, www.primjer.test'], array_values($second->refresh()->only(['manufacturer', 'eu_responsible'])));
     }
 
     public function test_rules_settings_and_automations_are_saved(): void
@@ -208,6 +225,7 @@ class ScreensTest extends AgentTestCase
     {
         $product = $this->product();
         RefreshDatabaseState::$migrated = false; // Brisanje tablica prekida transakciju, pa se baza nakon testa pravi ponovo.
+        (require database_path('migrations/2026_12_28_100002_add_product_safety_data.php'))->down();
         (require database_path('migrations/2026_12_28_100001_create_dropshipping_tables.php'))->down();
         $this->actingAs($this->user('admin'));
 

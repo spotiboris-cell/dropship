@@ -20,6 +20,8 @@ use Tests\TestCase;
 /** Lažni CJ server s odgovorima u obliku iz službene dokumentacije. Testovi nikad ne zovu pravi API. */
 abstract class AgentTestCase extends TestCase
 {
+    protected const SAFETY = ['manufacturer' => "Mouse Co.\nShenzhen, mouse@primjer.test", 'eu_responsible' => "EU Zastupnik GmbH\nBerlin, eu@primjer.test", 'safety_warnings' => 'Nije igračka.'];
+
     use RefreshDatabase;
 
     protected Supplier $cj;
@@ -90,7 +92,7 @@ abstract class AgentTestCase extends TestCase
     protected function published(string $id = 'P1'): SupplierProduct
     {
         $product = $this->import($id);
-        $product->update(['name' => "Bežični miš $id", 'description' => 'Miš s 1600 DPI.', 'category_id' => Category::firstOrCreate(['slug' => 'misevi', 'parent_id' => null], ['name' => 'Miševi'])->id]);
+        $product->update(['name' => "Bežični miš $id", 'description' => 'Miš s 1600 DPI.', ...self::SAFETY, 'category_id' => Category::firstOrCreate(['slug' => 'misevi', 'parent_id' => null], ['name' => 'Miševi'])->id]);
         app(Catalog::class)->prepare($product, Suppliers::for($this->cj));
         $this->assertSame([], app(Publisher::class)->blockers($product->refresh()));
         app(Publisher::class)->publish($product);

@@ -15,8 +15,8 @@ use Illuminate\Support\Str;
  */
 class ImportPlan
 {
-    /** Svaka potkategorija je jedan upit od 50 CJ bodova, pa široka grupa ne smije potrošiti dnevnu kvotu. */
-    public const MAX_QUERIES = 25;
+    /** Svaka potkategorija u svakom skladištu je jedan upit od 50 CJ bodova, pa široka grupa ne smije potrošiti dnevnu kvotu. */
+    private const MAX_QUERIES = 100;
 
     /**
      * Prijedlog koji administrator mijenja prije pokretanja. Grupe se nude samo ako ih dobavljač stvarno ima.
@@ -72,6 +72,8 @@ class ImportPlan
      */
     public function start(Supplier $supplier, array $rows, array $filters): array
     {
+        $filters['countries'] = Importer::countries($supplier);
+        $most = max(10, min(25, intdiv(self::MAX_QUERIES, max(1, count($filters['countries'])))));
         $empty = [];
         foreach (array_values($rows) as $position => $row) {
             $categories = $this->categories($supplier, $row['groups'], $row['skip'] ?? null);
@@ -87,7 +89,7 @@ class ImportPlan
                 SupplierCategory::whereKey($categories->modelKeys())->whereNull('category_id')->update(['category_id' => $shop->id]);
             });
 
-            $this->importer->start($supplier, ['categories' => $this->spread($categories, min(self::MAX_QUERIES, (int) $row['wanted']))->pluck('external_id')->all()] + $filters, (int) $row['wanted']);
+            $this->importer->start($supplier, ['categories' => $this->spread($categories, min($most, (int) $row['wanted']))->pluck('external_id')->all()] + $filters, (int) $row['wanted']);
         }
 
         return $empty;

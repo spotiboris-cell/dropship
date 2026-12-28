@@ -9,6 +9,7 @@ use App\Models\Dropshipping\SupplierImport;
 use App\Services\Dropshipping\ExchangeRate;
 use App\Services\Dropshipping\Importer;
 use App\Services\Dropshipping\ImportPlan;
+use App\Services\Dropshipping\Settings;
 use App\Services\Dropshipping\Suppliers\SupplierException;
 use App\Services\Dropshipping\Suppliers\Suppliers;
 use App\Support\Text;
@@ -53,7 +54,7 @@ class ImportPage extends Page
 
     public function mount(): void
     {
-        $this->form->fill(['wanted' => 200, 'sort' => 'popular', 'countries' => [], 'categories' => [], 'supplier' => Supplier::orderBy('id')->value('id')]);
+        $this->form->fill(['wanted' => 200, 'sort' => 'popular', 'countries' => ($supplier = Supplier::orderBy('id')->first())?->isConnected() ? Importer::countries($supplier) : [], 'categories' => [], 'supplier' => $supplier?->id]);
     }
 
     public function form(Schema $schema): Schema
@@ -145,10 +146,10 @@ class ImportPage extends Page
             ->visible(fn () => $supplier() !== null)
             ->modalHeading('Uvoz po kategorijama')
             ->modalDescription(fn () => SupplierCategory::exists()
-                ? 'Za svaki red nastaje kategorija u webshopu i poseban uvoz. Proizvodi se ne objavljuju dok ih ne pregledaš.'
+                ? 'Za svaki red nastaje kategorija u webshopu i poseban uvoz. Proizvodi se ne objavljuju dok ih ne pregledaš. '.(Settings::get('only_eu') ? 'Uvozi se samo roba na zalihi u EU, a ako je nema dovoljno, uvoz pokaže koliko nedostaje.' : 'Uvozi se iz svih skladišta, jer je na ekranu Automatizacije isključeno „Samo EU skladišta“.')
                 : 'Prvo preuzmi kategorije na ekranu Dobavljači, pa će se grupe ispuniti same.')
             ->modalSubmitActionLabel('Pokreni uvoz')
-            ->fillForm(fn () => ['rows' => app(ImportPlan::class)->preset($supplier()), 'sort' => 'popular', 'min_stock' => 20, 'country' => null])
+            ->fillForm(fn () => ['rows' => app(ImportPlan::class)->preset($supplier()), 'sort' => 'popular', 'min_stock' => 20])
             ->schema([
                 Repeater::make('rows')->hiddenLabel()->columns(['default' => 1, 'md' => 4])->addActionLabel('Dodaj kategoriju')->minItems(1)->maxItems(12)->reorderable(false)
                     ->itemLabel(fn (array $state) => $state['name'] ?? null)->schema([
@@ -157,14 +158,13 @@ class ImportPage extends Page
                         Select::make('groups')->label('Grupe dobavljača')->multiple()->searchable()->required()->options(fn () => app(ImportPlan::class)->groups($supplier()))->columnSpanFull(),
                         TextInput::make('skip')->label('Preskoči potkategorije koje sadrže')->helperText('Engleske riječi odvojene zarezom.')->maxLength(500)->columnSpanFull(),
                     ]),
-                Grid::make(['default' => 1, 'sm' => 3])->schema([
-                    Select::make('country')->label('Skladište')->options(fn () => $this->warehouses())->placeholder('Sva skladišta'),
+                Grid::make(['default' => 1, 'sm' => 2])->schema([
                     TextInput::make('min_stock')->label('Najmanja zaliha')->integer()->minValue(0),
                     Select::make('sort')->label('Prvo uvezi')->options(Importer::SORTS)->required()->selectablePlaceholder(false),
                 ]),
             ])
             ->action(function (array $data) use ($supplier) {
-                $empty = app(ImportPlan::class)->start($supplier(), $data['rows'], ['countries' => array_filter([$data['country']]), 'min_stock' => $data['min_stock'], 'sort' => $data['sort']]);
+                $empty = app(ImportPlan::class)->start($supplier(), $data['rows'], ['min_stock' => $data['min_stock'], 'sort' => $data['sort']]);
                 $empty === []
                     ? Notification::make()->success()->title('Uvoz je pokrenut.')->body('Radi u pozadini, možeš zatvoriti stranicu.')->send()
                     : Notification::make()->warning()->persistent()->title('Dio plana nije pokrenut')->body('Nema nijedne potkategorije za: '.implode(', ', $empty).'.')->send();
