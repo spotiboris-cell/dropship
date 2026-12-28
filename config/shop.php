@@ -9,8 +9,8 @@ return [
     'currency' => env('SHOP_CURRENCY', 'BAM'),
     'country' => env('SHOP_COUNTRY', 'BA'),
 
-    // Boja dugmadi i grafova u administraciji.
-    'admin_color' => '#3f5b75',
+    // Boja dugmadi i grafova u administraciji. Uzmi tamniju boju, jer je tekst na dugmadima bijel.
+    'admin_color' => '#1f5a43',
 
     // Šta novi proizvod dobije kad se ne upiše drugačije.
     'default_stock' => 5,

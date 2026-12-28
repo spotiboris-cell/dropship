@@ -1,4 +1,4 @@
-{{-- Stilovi su u oznakama jer administracija ne koristi CSS trgovine. --}}
+{{-- Zajednički izgled je u public/css/administracija.css, jer administracija ne koristi CSS trgovine. --}}
 <x-filament-panels::page>
     @script
         <script>
@@ -75,11 +75,11 @@
         <x-filament::section heading="2. Uključi obavještenja" description="Uključuju se posebno na svakom telefonu ili računaru.">
             <div wire:ignore>
                 <p x-show="state === 'loading'">Provjeravam ovaj uređaj…</p>
-                <p x-show="state === 'on'" x-cloak style="font-weight:600;color:#15803d">Na ovom uređaju su uključena.</p>
+                <p x-show="state === 'on'" x-cloak style="font-weight:600;color:var(--success-700)">Na ovom uređaju su uključena.</p>
                 <p x-show="state === 'iphone'" x-cloak>Na iPhoneu prvo dodaj aplikaciju na početni ekran i otvori je odatle.</p>
                 <p x-show="state === 'unsupported'" x-cloak>Ovaj preglednik ne podržava obavještenja. Koristi Chrome.</p>
                 <p x-show="state === 'denied'" x-cloak>Obavještenja su blokirana za ovu stranicu. Dozvoli ih u postavkama preglednika, pa osvježi stranicu.</p>
-                <p x-show="error" x-text="error" x-cloak role="alert" style="font-weight:600;color:#dc2626"></p>
+                <p x-show="error" x-text="error" x-cloak role="alert" style="font-weight:600;color:var(--danger-600)"></p>
                 <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.75rem">
                     <span x-show="state === 'off'" x-cloak><x-filament::button x-on:click="turnOn()" x-bind:disabled="busy">Uključi na ovom uređaju</x-filament::button></span>
                     <span x-show="state === 'on'" x-cloak><x-filament::button wire:click="test">Pošalji probno obavještenje</x-filament::button></span>
