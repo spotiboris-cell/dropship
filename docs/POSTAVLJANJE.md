@@ -1,23 +1,23 @@
-# Kako postaviti nuvera.hr na hosting
+# Kako postaviti pikini.com.hr na hosting
 
-Upute su za hosting s cPanelom. Računaj da ti trebaju: domena nuvera.hr spojena na hosting, PHP 8.3 ili noviji i jedna MySQL ili MariaDB baza.
+Upute su za hosting s cPanelom. Računaj da ti trebaju: domena pikini.com.hr spojena na hosting, PHP 8.3 ili noviji i jedna MySQL ili MariaDB baza.
 
 **Važno:** ako u `public_html` već postoji druga stranica, stani i javi. Paket donosi svoju datoteku `.htaccess` i zamijenio bi postojeću.
 
 ## 1. Pripremi hosting
 
-1. Provjeri da je domena nuvera.hr tvoja i spojena na ovaj hosting.
-2. U cPanelu otvori **SSL/TLS Status** i pokreni **AutoSSL** za nuvera.hr i www.nuvera.hr. Pričekaj zelenu bravu.
-3. Otvori **MultiPHP Manager** i za nuvera.hr izaberi PHP 8.3 ili noviji.
+1. Provjeri da je domena pikini.com.hr tvoja i spojena na ovaj hosting.
+2. U cPanelu otvori **SSL/TLS Status** i pokreni **AutoSSL** za pikini.com.hr i www.pikini.com.hr. Pričekaj zelenu bravu.
+3. Otvori **MultiPHP Manager** i za pikini.com.hr izaberi PHP 8.3 ili noviji.
 4. Otvori **MySQL Database Wizard**. Napravi bazu i korisnika, pa uključi **ALL PRIVILEGES**. Zapiši puni naziv baze, korisnika i lozinku.
 
 ## 2. Prebaci datoteke
 
 1. Otvori **File Manager**, pa mapu `public_html`.
 2. Gore desno otvori **Settings** i uključi **Show Hidden Files (dotfiles)**.
-3. Klikni **Upload** i pošalji `nuvera-trgovina.zip`.
+3. Klikni **Upload** i pošalji `pikini-trgovina.zip`.
 4. Desni klik na datoteku, pa **Extract** u `/public_html`. Trebaš dobiti mapu `trgovina` i datoteku `.htaccess`.
-5. Obriši `nuvera-trgovina.zip` s hostinga.
+5. Obriši `pikini-trgovina.zip` s hostinga.
 
 ## 3. Upiši podatke
 
@@ -46,8 +46,8 @@ Red `APP_KEY` u `.env` od sada više ne mijenjaj, jer su njime zaključani sprem
 
 ## 5. Prva prijava
 
-1. Otvori https://nuvera.hr. Kad te pita za lozinku, upiši onu iz `TEST_PASSWORD`.
-2. Otvori https://nuvera.hr/admin i prijavi se.
+1. Otvori https://pikini.com.hr. Kad te pita za lozinku, upiši onu iz `TEST_PASSWORD`.
+2. Otvori https://pikini.com.hr/admin i prijavi se.
 3. U **Postavkama trgovine** upiši podatke tvrtke, telefon, e-mail i dostavu.
 4. Za Dropshipping Agent dodaj **novi** cron zadatak jednom u minuti. Točnu naredbu pokazuje ekran agenta.
 5. Na ekranu **Dobavljači** upiši CJ ključ.

@@ -1,8 +1,8 @@
-# Nuvera
+# Pikini
 
-Internetska trgovina nuvera.hr za hrvatsko tržište, s cijenama u eurima. Napravljena je iz zajedničke osnove [webshop-osnova](https://github.com/spotiboris-cell/webshop-osnova), pa unaprjeđenja administracije idu prvo tamo, a ovamo se prenose prema [NOVI-PROJEKAT.md](NOVI-PROJEKAT.md).
+Internetska trgovina pikini.com.hr za hrvatsko tržište, s cijenama u eurima. Napravljena je iz zajedničke osnove [webshop-osnova](https://github.com/spotiboris-cell/webshop-osnova), pa unaprjeđenja administracije idu prvo tamo, a ovamo se prenose prema [NOVI-PROJEKAT.md](NOVI-PROJEKAT.md).
 
-## Izgled Nuvere
+## Izgled
 
 - Natpis je `<x-logo>`, a znak (slovo v s krugom) `<x-mark>`. Slova preuzimaju boju teksta, a krug je uvijek breskva.
 - Boje su na vrhu fajla `resources/css/app.css`, a boja administracije u `config/shop.php`.
