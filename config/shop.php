@@ -2,6 +2,13 @@
 
 /** Sve po čemu se jedna trgovina razlikuje od druge, a ne mijenja se u administraciji. Naziv je APP_NAME u .env. */
 return [
+    // Kartice preko Stripea. Ključevi stoje samo u .env na serveru.
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        'url' => 'https://api.stripe.com/v1',
+    ],
+
     // Početak šifre novih proizvoda, npr. ART-00001. Ne mijenjaj ga kad trgovina već ima proizvode.
     'sku_prefix' => env('SKU_PREFIX', 'ART'),
 

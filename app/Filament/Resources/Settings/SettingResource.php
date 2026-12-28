@@ -41,6 +41,8 @@ class SettingResource extends Resource
                 ->helperText(fn (Setting $record) => match ($record->key) {
                     'order_email' => 'Za više primalaca odvoji adrese zarezom, najviše 10.',
                     'olx_shop' => 'Npr. https://olx.ba/shops/naziv. Kad je upisana, u meniju se pojavi OLX oglasi.',
+                    'cash_on_delivery' => 'Proizvodi dobavljača se nikad ne plaćaju pouzećem, bez obzira na ovu postavku.',
+                    'bank_iban' => 'Kad upišeš IBAN i primaoca, kupci mogu platiti uplatom na račun.',
                     default => null,
                 })
                 ->rules(fn (Setting $record) => match ($record->key) {
@@ -58,6 +60,8 @@ class SettingResource extends Resource
                             $fail('Upiši od 1 do 10 adresa.');
                         }
                     }],
+                    'cash_on_delivery' => ['in:da,ne'],
+                    'bank_iban' => ['regex:/^[A-Z]{2}\d{2}[A-Z0-9 ]{10,40}$/'],
                     'email' => ['email'],
                     'olx_shop' => [function (string $attribute, mixed $value, Closure $fail) {
                         if (Shop::olxAddress((string) $value) === null) {

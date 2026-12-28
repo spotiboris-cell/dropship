@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -17,6 +18,9 @@ return new class extends Migration
         });
 
         Schema::table('orders', function (Blueprint $table) {
+            // Prazno je kod narudžbi koje se plaćaju pouzećem, kao i do sada.
+            $table->string('payment_method', 20)->nullable();
+            $table->string('payment_reference')->nullable()->unique();
             $table->timestamp('paid_at')->nullable();
         });
 
@@ -30,6 +34,7 @@ return new class extends Migration
             $table->string('status', 20)->default('nepovezan');
             $table->string('status_message', 500)->nullable();
             $table->timestamp('checked_at')->nullable();
+            $table->timestamp('webhook_at')->nullable();
             $table->timestamps();
         });
 
@@ -49,12 +54,14 @@ return new class extends Migration
             $table->id();
             $table->foreignId('supplier_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->boolean('is_automatic')->default(false);
             $table->string('status', 20)->default('ceka')->index();
             $table->json('filters');
             $table->json('cursor')->nullable();
             $table->unsignedInteger('wanted')->default(0);
             $table->unsignedInteger('found')->default(0);
             $table->unsignedInteger('queued')->default(0);
+            $table->unsignedInteger('processed')->default(0);
             $table->unsignedInteger('imported')->default(0);
             $table->unsignedInteger('skipped')->default(0);
             $table->unsignedInteger('failed')->default(0);
@@ -91,6 +98,7 @@ return new class extends Migration
             $table->string('shipping_method')->nullable();
             $table->unsignedSmallInteger('delivery_days_min')->nullable();
             $table->unsignedSmallInteger('delivery_days_max')->nullable();
+            $table->boolean('shipping_is_exact')->default(false);
             $table->timestamp('shipping_checked_at')->nullable();
 
             $table->decimal('rating', 3, 2)->nullable();
@@ -260,8 +268,19 @@ return new class extends Migration
             $table->timestamp('created_at')->useCurrent()->index();
         });
 
+        // Nove postavke plaćanja. Dok nisu upisane, kupci plaćaju pouzećem kao i do sada.
+        foreach (['cash_on_delivery' => ['Plaćanje pouzećem (da ili ne)', 'da'], 'bank_recipient' => ['Uplata na račun: primalac', null], 'bank_iban' => ['Uplata na račun: IBAN', null], 'bank_name' => ['Uplata na račun: banka i SWIFT', null]] as $key => [$label, $value]) {
+            DB::table('settings')->insertOrIgnore(['key' => $key, 'label' => $label, 'value' => $value]);
+        }
+        Cache::forget('settings');
+
         $now = now();
         DB::table('suppliers')->insert(['key' => 'cj', 'name' => 'CJdropshipping', 'created_at' => $now, 'updated_at' => $now]);
+
+        // Uključeno je samo ono što čuva tačnost podataka. Uvoz, AI, objavu i slanje narudžbi uključuje administrator.
+        foreach (['cijene', 'sync_cijena', 'sync_zaliha', 'pracenje'] as $key) {
+            DB::table('automation_rules')->insert(['key' => $key, 'is_enabled' => true, 'created_at' => $now, 'updated_at' => $now]);
+        }
 
         foreach ([[0, 40], [20, 35], [50, 30], [100, 25]] as [$from, $percent]) {
             DB::table('product_price_rules')->insert(['scope' => 'globalno', 'cost_from' => $from, 'type' => 'marza', 'percent' => $percent, 'created_at' => $now, 'updated_at' => $now]);
@@ -275,7 +294,9 @@ return new class extends Migration
             Schema::dropIfExists($table);
         }
 
-        Schema::table('orders', fn (Blueprint $table) => $table->dropColumn('paid_at'));
+        DB::table('settings')->whereIn('key', ['cash_on_delivery', 'bank_recipient', 'bank_iban', 'bank_name'])->delete();
+        Cache::forget('settings');
+        Schema::table('orders', fn (Blueprint $table) => $table->dropColumn(['payment_method', 'payment_reference', 'paid_at']));
         Schema::table('products', function (Blueprint $table) {
             $table->dropConstrainedForeignId('variant_of_id');
             $table->dropColumn('variant_label');

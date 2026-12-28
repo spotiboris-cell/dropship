@@ -22,6 +22,13 @@
             <div class="flex flex-col gap-6 pt-2">
                 <h1 class="text-[clamp(32px,3.7vw,54px)] font-bold leading-none tracking-[-0.04em] [overflow-wrap:anywhere] text-balance">{{ $product->name }}</h1>
                 <div class="flex flex-wrap items-baseline gap-x-5 gap-y-1.5"><span class="text-[40px] font-bold leading-none tracking-tight">{{ Text::km($product->currentPrice()) }}</span>@if ($product->isOnSale())<s class="text-xl text-muted">{{ Text::km($product->price) }}</s>@endif<span @class(['font-medium', 'text-action' => $product->isAvailable(), 'text-danger' => ! $product->isAvailable()])>{{ $product->isAvailable() ? 'Na zalihi, '.$product->stock.' kom.' : 'Trenutno nema na zalihi' }}</span></div>
+                @if ($variants->isNotEmpty())
+                    <div role="group" aria-label="Izaberi varijantu" class="flex flex-wrap gap-2.5">
+                        @foreach ($variants as $variant)
+                            <a href="{{ $variant->url() }}" @if ($variant->is($product)) aria-current="true" @endif @class(['rounded-full px-5 py-3 font-medium', 'bg-ink text-white' => $variant->is($product), 'bg-tile' => ! $variant->is($product), 'opacity-50 line-through' => ! $variant->isAvailable()])>{{ $variant->variant_label }}</a>
+                        @endforeach
+                    </div>
+                @endif
                 @if ($product->codes->isNotEmpty())
                     <div x-data="codeCheck(@js($product->codes->pluck('normalized')))" class="flex flex-col gap-3 rounded-[28px] bg-tile p-5.5">
                         <label for="code" class="text-xl font-semibold">Odgovara li tvom modelu?</label>
@@ -37,7 +44,7 @@
                 @else
                     <a href="{{ \App\Support\Shop::phoneLink() }}" class="btn min-h-15 bg-ink text-lg"><x-sign name="phone" size="20" />Pitaj kada stiže</a>
                 @endif
-                <p class="text-muted">Stiže za {{ \App\Support\Shop::deliveryTime() }} radnim danom, plaćaš kuriru. Dostava je {{ Text::shortKm(\App\Support\Shop::deliveryFee()) }}, a preko {{ Text::shortKm(\App\Support\Shop::freeDeliveryOver()) }} besplatna.</p>
+                <p class="text-muted">Stiže za {{ $delivery ?? \App\Support\Shop::deliveryTime().' radnim danom' }}{{ $payment === '' ? '' : ', plaćaš '.($payment === 'pouzećem' ? 'kuriru' : $payment) }}. Dostava je {{ Text::shortKm(\App\Support\Shop::deliveryFee()) }}, a preko {{ Text::shortKm(\App\Support\Shop::freeDeliveryOver()) }} besplatna.</p>
             </div>
         </div>
         <section class="section">

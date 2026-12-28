@@ -2,29 +2,31 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\NewOrder;
-use App\Mail\OrderReceived;
 use App\Models\Order;
 use App\Services\Cart;
+use App\Services\Dropshipping\Module;
+use App\Services\OrderMessages;
 use App\Services\OrderService;
+use App\Services\Payments;
 use App\Services\PushNotifier;
-use App\Support\Shop;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
-use Symfony\Component\Mailer\Exception\UnexpectedResponseException;
-use Throwable;
+use Illuminate\Validation\Rule;
 
 class CheckoutController extends Controller
 {
     public function show(Cart $cart)
     {
-        return view('checkout', ['cart' => $cart->summary(), 'token' => (string) Str::uuid()]);
+        return view('checkout', ['cart' => $cart->summary(), 'token' => (string) Str::uuid(), 'methods' => Payments::methods($cart->lines()->pluck('product.id')->all())]);
     }
 
-    public function store(Request $request, Cart $cart, OrderService $orders)
+    public function store(Request $request, Cart $cart, OrderService $orders, Payments $payments)
     {
+        $lines = $cart->lines();
+        $methods = Payments::methods($lines->pluck('product.id')->all());
+        // Kad je samo jedan način, kupac ga ne bira.
+        $request->mergeIfMissing(['payment_method' => count($methods) === 1 ? array_key_first($methods) : null]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:120'],
             'phone' => ['required', 'string', 'max:40', 'regex:/^[\d\s+\/\-()]+$/', function ($attribute, $value, $fail) {
@@ -38,7 +40,9 @@ class CheckoutController extends Controller
             'email' => ['nullable', 'email', 'max:190'],
             'note' => ['nullable', 'string', 'max:500'],
             'token' => ['required', 'uuid'],
+            'payment_method' => [Rule::excludeIf($lines->isEmpty()), 'required', Rule::in(array_keys($methods))],
         ], [
+            'payment_method.*' => $methods === [] ? 'Ove proizvode trenutno nije moguće platiti. Nazovi nas.' : 'Izaberi način plaćanja.',
             'name.*' => 'Upiši ime i prezime.',
             'phone.*' => 'Upiši broj telefona, kurir te zove prije dostave.',
             'address.*' => 'Upiši ulicu i broj.',
@@ -53,44 +57,44 @@ class CheckoutController extends Controller
 
         // Dvostruki klik: narudžba već postoji, pokaži istu potvrdu.
         $order = Order::where('checkout_token', $token)->first()
-            ?? $orders->place($data, $cart->lines()->mapWithKeys(fn ($l) => [$l['product']->id => $l['quantity']])->all(), $token);
+            ?? $orders->place($data, $lines->mapWithKeys(fn ($l) => [$l['product']->id => $l['quantity']])->all(), $token);
 
         if ($order->wasRecentlyCreated) {
             $cart->clear();
-            $this->notify($order);
+            // Kod kartice se potvrda šalje tek kad plaćanje uspije.
+            if ($order->payment_method !== Payments::CARD) {
+                app(OrderMessages::class)->send($order);
+            }
             // Poslije odgovora kupcu, da ne čeka. Greška se samo zapiše.
             defer(fn () => rescue(fn () => app(PushNotifier::class)->send()));
+        }
+
+        if ($order->payment_method === Payments::CARD && $order->awaitsPayment() && $url = $payments->start($order)) {
+            return redirect()->away($url);
         }
 
         return redirect()->route('checkout.done', $order->checkout_token);
     }
 
-    public function done(string $token)
+    public function done(string $token, Payments $payments)
     {
-        return view('done', ['order' => Order::where('checkout_token', $token)->with('items.product.mainImage')->firstOrFail()]);
+        $order = Order::where('checkout_token', $token)->with('items.product.mainImage')->firstOrFail();
+
+        // Kupac se često vrati prije nego što Stripe pošalje svoju poruku.
+        if ($order->payment_method === Payments::CARD && $order->awaitsPayment()) {
+            rescue(fn () => $payments->check($order));
+            $order->refresh();
+        }
+
+        return view('done', ['order' => $order, 'shipments' => Module::isReady() ? $order->dropshippingOrders()->with('supplierOrder')->get()->pluck('supplierOrder')->filter(fn ($shipment) => $shipment?->tracking_number && ! $shipment->is_sandbox) : collect()]);
     }
 
-    /** Greška pri slanju e-maila ne smije poništiti narudžbu. */
-    private function notify(Order $order): void
+    /** Ponovni pokušaj plaćanja iste narudžbe. */
+    public function pay(string $token, Payments $payments)
     {
-        $messages = array_map(fn (string $email) => [$email, new NewOrder($order)], Shop::orderEmails());
+        $order = Order::where('checkout_token', $token)->firstOrFail();
+        $url = $order->payment_method === Payments::CARD && $order->awaitsPayment() ? $payments->start($order) : null;
 
-        if ($order->email) {
-            $messages[] = [$order->email, new OrderReceived($order)];
-        }
-
-        // Svaka poruka ide posebno, da jedna neispravna adresa ne zaustavi ostale.
-        foreach ($messages as [$email, $message]) {
-            try {
-                Mail::to($email)->send($message);
-            } catch (Throwable $e) {
-                report($e);
-
-                // Kad server za poštu uopšte nije dostupan, kupac ne čeka na svaku adresu posebno.
-                if ($e instanceof TransportExceptionInterface && ! $e instanceof UnexpectedResponseException) {
-                    break;
-                }
-            }
-        }
+        return $url ? redirect()->away($url) : redirect()->route('checkout.done', $token);
     }
 }

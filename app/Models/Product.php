@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use App\Enums\ProductStatus;
+use App\Models\Dropshipping\SupplierProductVariant;
+use App\Services\Dropshipping\Module;
 use App\Support\Text;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -76,6 +79,12 @@ class Product extends Model
         return $this->belongsToMany(Label::class);
     }
 
+    /** Prazno kod proizvoda koje trgovina drži sama. */
+    public function supplierVariant(): HasOne
+    {
+        return $this->hasOne(SupplierProductVariant::class);
+    }
+
     public function source(): HasOne
     {
         return $this->hasOne(ProductSource::class);
@@ -89,6 +98,30 @@ class Product extends Model
     public function scopeActive(Builder $query): void
     {
         $query->where('status', ProductStatus::Active)->where('price', '>', 0);
+    }
+
+    /** Za liste i pretragu: od proizvoda s varijantama vidi se samo glavni. */
+    public function scopeListed(Builder $query): void
+    {
+        $query->active();
+
+        // Dok administrator ne završi nadogradnju baze, kolone još nema, a trgovina mora raditi.
+        if (Module::isReady()) {
+            $query->whereNull('variant_of_id');
+        }
+    }
+
+    /** @return Collection<int, Product> sve aktivne varijante istog proizvoda, zajedno s ovom */
+    public function siblings(): Collection
+    {
+        if (! Module::isReady() || $this->variant_label === null) {
+            return new Collection;
+        }
+
+        $main = $this->variant_of_id ?? $this->id;
+        $all = self::active()->where(fn ($q) => $q->whereKey($main)->orWhere('variant_of_id', $main))->orderBy('id')->get();
+
+        return $all->count() > 1 ? $all : new Collection;
     }
 
     public function scopeOnSale(Builder $query): void

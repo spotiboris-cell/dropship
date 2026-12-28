@@ -18,7 +18,7 @@ class SupplierProduct extends Model
     {
         return [
             'original_images' => 'array', 'original_data' => 'array', 'keywords' => 'array', 'tags' => 'array',
-            'status' => SupplierProductStatus::class, 'is_available' => 'boolean', 'needs_reprice' => 'boolean',
+            'status' => SupplierProductStatus::class, 'is_available' => 'boolean', 'needs_reprice' => 'boolean', 'shipping_is_exact' => 'boolean',
             'synced_at' => 'datetime', 'published_at' => 'datetime', 'shipping_checked_at' => 'datetime', 'subscribed_at' => 'datetime',
         ];
     }

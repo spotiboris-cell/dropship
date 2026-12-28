@@ -31,6 +31,9 @@ interface SupplierAdapter
     /** @return string[] dvoslovne oznake država u kojima dobavljač ima skladište */
     public function warehouses(): array;
 
+    /** Koliko proizvoda sinkronizacija smije pročitati u ovoj minuti, a da ne potroši kvotu. */
+    public function syncPerMinute(bool $isImporting): int;
+
     /** Najviše rezultata koje dobavljač daje po jednoj pretrazi. */
     public function searchLimit(): int;
 

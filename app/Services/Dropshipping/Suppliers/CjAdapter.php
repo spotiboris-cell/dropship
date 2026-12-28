@@ -93,6 +93,18 @@ class CjAdapter implements SupplierAdapter
             ->pluck('countryCode')->filter()->map(fn ($code) => Str::upper($code))->unique()->values()->all();
     }
 
+    /** Bodovi se dopunjuju svake minute. Dok traje uvoz, pola ostaje njemu. */
+    public function syncPerMinute(bool $isImporting): int
+    {
+        $refill = (int) max(1, floor($this->quota->perDay() / 1440 / 10));
+
+        return match (true) {
+            $isImporting => (int) ceil($refill / 2),
+            $this->quota->left() > $this->quota->perDay() / 2 => max($refill, 40),
+            default => $refill,
+        };
+    }
+
     public function searchLimit(): int
     {
         return 6000;

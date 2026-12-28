@@ -23,6 +23,7 @@ class ViewOrder extends ViewRecord
                 ->fillForm(fn () => ['status' => $this->record->status])
                 ->schema([OrderResource::statusSelect()])
                 ->action(fn (array $data) => OrderResource::changeStatus($this->record, $data['status'])),
+            OrderResource::paidAction(),
             OrderResource::labelAction(),
             EditAction::make()->label('Uredi podatke')->color('gray'),
             OrderResource::deleteAction(),

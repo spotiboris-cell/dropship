@@ -10,7 +10,7 @@ class HomeController extends Controller
 {
     public function __invoke()
     {
-        $products = fn () => Product::active()->where('stock', '>', 0)->with('mainImage');
+        $products = fn () => Product::listed()->where('stock', '>', 0)->with('mainImage');
 
         $sale = $products()->onSale()->orderByRaw('(price - sale_price) DESC')->limit(3)->get();
         // Dok nema prodaje, administrator bira oznakom „Najprodavanije“.
@@ -37,8 +37,8 @@ class HomeController extends Controller
     private function categories()
     {
         return Category::whereNull('parent_id')->where('is_visible', true)->orderBy('position')
-            ->with(['children' => fn ($q) => $q->withCount(['products' => fn ($q) => $q->active()])])
-            ->withCount(['products' => fn ($q) => $q->active()])
+            ->with(['children' => fn ($q) => $q->withCount(['products' => fn ($q) => $q->listed()])])
+            ->withCount(['products' => fn ($q) => $q->listed()])
             ->get()
             ->each(fn (Category $c) => $c->total = $c->products_count + $c->children->sum('products_count'));
     }

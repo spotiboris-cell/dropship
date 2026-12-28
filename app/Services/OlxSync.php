@@ -11,6 +11,7 @@ use App\Models\OlxAd;
 use App\Models\OlxProposal;
 use App\Models\Product;
 use App\Support\CategoryGuess;
+use App\Support\Photo;
 use App\Support\ProductName;
 use App\Support\Text;
 use Illuminate\Support\Facades\Cache;
@@ -471,7 +472,7 @@ class OlxSync
 
         foreach (array_slice($urls, 0, self::MAX_IMAGES) as $url) {
             try {
-                [$content, $extension] = $this->shrink($this->reader->image($url));
+                [$content, $extension] = Photo::shrink($this->reader->image($url));
                 $path = 'proizvodi/'.$sku.'-'.Str::lower(Str::random(6)).".$extension";
                 Storage::disk('public')->put($path, $content) ? $paths[] = $path : throw new RuntimeException('Fotografija se ne može sačuvati.');
             } catch (Throwable $e) {
@@ -480,29 +481,5 @@ class OlxSync
         }
 
         return $paths;
-    }
-
-    /** @return array{0: string, 1: string} sadržaj i nastavak fajla */
-    private function shrink(string $content): array
-    {
-        $info = @getimagesizefromstring($content);
-        $extension = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$info[2] ?? 0] ?? null;
-        if ($extension === null || $info[0] * $info[1] > 40_000_000) {
-            throw new RuntimeException('Fajl nije ispravna fotografija.');
-        }
-
-        if (! function_exists('imagewebp') || ! $image = @imagecreatefromstring($content)) {
-            return [$content, $extension];
-        }
-
-        imagepalettetotruecolor($image);
-        $scale = min(1, 1200 / max($info[0], $info[1]));
-        if ($scale < 1) {
-            $image = imagescale($image, (int) round($info[0] * $scale), (int) round($info[1] * $scale));
-        }
-        ob_start();
-        imagewebp($image, null, 82);
-
-        return [(string) ob_get_clean(), 'webp'];
     }
 }

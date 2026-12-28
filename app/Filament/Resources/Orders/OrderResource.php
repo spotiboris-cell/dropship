@@ -8,6 +8,7 @@ use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Models\Order;
 use App\Services\OrderService;
+use App\Services\Payments;
 use App\Support\Text;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -90,7 +91,10 @@ class OrderResource extends Resource
                 TextEntry::make('created_at')->label('Primljena')->dateTime('d. m. Y. H:i'),
                 TextEntry::make('subtotal')->label('Proizvodi')->formatStateUsing(fn ($state) => Text::km($state)),
                 TextEntry::make('delivery_fee')->label('Dostava')->formatStateUsing(fn ($state) => Text::km($state)),
-                TextEntry::make('total')->label('Kurir naplaćuje')->weight('bold')->size('lg')->formatStateUsing(fn ($state) => Text::km($state)),
+                TextEntry::make('total')->label(fn (Order $record) => $record->paid_at || $record->awaitsPayment() ? 'Ukupno' : 'Kurir naplaćuje')->weight('bold')->size('lg')->formatStateUsing(fn ($state) => Text::km($state)),
+                TextEntry::make('payment')->label('Plaćanje')->state(fn (Order $record) => Payments::LABELS[$record->payment_method] ?? 'Pouzećem')->badge()
+                    ->color(fn (Order $record) => $record->paid_at ? 'success' : ($record->awaitsPayment() ? 'warning' : 'gray'))
+                    ->formatStateUsing(fn (string $state, Order $record) => $state.($record->paid_at ? ', plaćeno '.$record->paid_at->format('d. m. Y.') : ($record->awaitsPayment() ? ', čeka uplatu' : ''))),
             ]),
             Section::make('Proizvodi')->columnSpanFull()->schema([
                 RepeatableEntry::make('items')->hiddenLabel()->columns(4)->schema([
@@ -120,7 +124,8 @@ class OrderResource extends Resource
                 TextColumn::make('created_at')->label('Primljena')->dateTime('d. m. Y. H:i')->sortable(),
                 TextColumn::make('name')->label('Kupac')->searchable()->description(fn (Order $record) => $record->city),
                 TextColumn::make('phone')->label('Telefon')->searchable(),
-                TextColumn::make('total')->label('Ukupno')->formatStateUsing(fn ($state) => Text::km($state))->sortable(),
+                TextColumn::make('total')->label('Ukupno')->formatStateUsing(fn ($state) => Text::km($state))->sortable()
+                    ->description(fn (Order $record) => $record->paid_at ? 'Plaćeno' : ($record->awaitsPayment() ? 'Čeka uplatu' : null)),
             ])
             ->filters([
                 SelectFilter::make('status')->label('Status')->options(OrderStatus::class)->multiple(),
@@ -135,7 +140,7 @@ class OrderResource extends Resource
                         ($data['do'] ?? null) ? 'Do '.Carbon::parse($data['do'])->format('d. m. Y.') : null,
                     ])),
             ])
-            ->recordActions([ViewAction::make()->iconButton(), ActionGroup::make([self::labelAction(), self::deleteAction()])])
+            ->recordActions([ViewAction::make()->iconButton(), ActionGroup::make([self::paidAction(), self::labelAction(), self::deleteAction()])])
             ->toolbarActions([
                 BulkAction::make('labels')->label('Naljepnice')->icon('lucide-printer')
                     ->action(fn (Collection $records, ListOrders $livewire) => $livewire->redirect(self::labelUrl($records->modelKeys()))),
@@ -176,6 +181,21 @@ class OrderResource extends Resource
         }
 
         return $order->status;
+    }
+
+    /** Za uplate na račun, i za kartice kad Stripe javi uplatu kasnije. */
+    public static function paidAction(): Action
+    {
+        return Action::make('paid')->label('Označi kao plaćeno')->icon('lucide-circle-check-big')->color('success')
+            ->visible(fn (Order $record) => $record->awaitsPayment() && auth()->user()->isAdmin())
+            ->requiresConfirmation()
+            ->modalHeading(fn (Order $record) => "Je li uplata za narudžbu $record->number stigla?")
+            ->modalDescription(fn (Order $record) => 'Provjeri u banci iznos '.Text::km($record->total).' i poziv na broj '.$record->number.'. Poslije potvrde narudžba s proizvodima dobavljača ide u obradu.')
+            ->modalSubmitActionLabel('Uplata je stigla')
+            ->action(function (Order $record) {
+                app(Payments::class)->markPaid($record, auth()->id());
+                Notification::make()->success()->title("Narudžba $record->number je plaćena.")->send();
+            });
     }
 
     public static function labelAction(): Action

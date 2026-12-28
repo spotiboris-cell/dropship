@@ -33,11 +33,15 @@ class Setting extends Model
         'mb' => ['Matični broj', null],
         'email' => ['E-mail koji vide kupci', null],
         'order_email' => ['E-mail na koji stižu narudžbe', null],
+        'cash_on_delivery' => ['Plaćanje pouzećem (da ili ne)', 'da'],
+        'bank_recipient' => ['Uplata na račun: primalac', null],
+        'bank_iban' => ['Uplata na račun: IBAN', null],
+        'bank_name' => ['Uplata na račun: banka i SWIFT', null],
         'olx_shop' => ['OLX trgovina (adresa)', null],
     ];
 
     /** Postavke koje smiju ostati prazne. */
-    public const OPTIONAL = ['jib', 'pdv', 'mb', 'olx_shop'];
+    public const OPTIONAL = ['jib', 'pdv', 'mb', 'olx_shop', 'cash_on_delivery', 'bank_recipient', 'bank_iban', 'bank_name'];
 
     /** Dodaje postavke kojih nema. Postojeće vrijednosti ne mijenja. */
     public static function addMissing(): void

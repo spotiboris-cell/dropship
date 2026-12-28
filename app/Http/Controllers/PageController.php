@@ -17,7 +17,7 @@ class PageController extends Controller
 
     public function sale()
     {
-        return view('sale', ['products' => Product::active()->onSale()->with('mainImage')->orderBy('name')->paginate(24)]);
+        return view('sale', ['products' => Product::listed()->onSale()->with('mainImage')->orderBy('name')->paginate(24)]);
     }
 
     public function sitemap()
@@ -25,7 +25,7 @@ class PageController extends Controller
         // Zaglavlje nije u predlošku jer ga neki hostinzi čitaju kao PHP (short_open_tag).
         $xml = view('sitemap', [
             'categories' => Category::where('is_visible', true)->with('parent')->get(),
-            'products' => Product::active()->select(['id', 'slug', 'updated_at'])->get(),
+            'products' => Product::listed()->select(['id', 'slug', 'updated_at'])->get(),
             'pages' => Page::where('is_published', true)->get(),
         ])->render();
 

@@ -48,7 +48,7 @@
                     <div class="h-2 overflow-hidden rounded-full bg-tile" aria-hidden="true"><div class="h-full bg-action transition-[width] duration-500" :style="`width:${$store.cart.data.progress}%`"></div></div>
                 </div>
                 <div class="flex justify-between text-xl font-bold"><span>Ukupno s dostavom</span><span x-text="$store.cart.data.total"></span></div>
-                <a href="{{ route('checkout') }}" class="btn bg-action">Naruči i plati pouzećem</a>
+                <a href="{{ route('checkout') }}" class="btn bg-action">{{ \App\Services\Payments::isCashOnly() ? 'Naruči i plati pouzećem' : 'Na blagajnu' }}</a>
             </div>
         </section>
     </div>

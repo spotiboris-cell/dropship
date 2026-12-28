@@ -29,7 +29,7 @@ class SupplierImport extends Model
 
     protected function casts(): array
     {
-        return ['filters' => 'array', 'cursor' => 'array', 'finished_at' => 'datetime'];
+        return ['filters' => 'array', 'cursor' => 'array', 'finished_at' => 'datetime', 'is_automatic' => 'boolean'];
     }
 
     public function supplier(): BelongsTo

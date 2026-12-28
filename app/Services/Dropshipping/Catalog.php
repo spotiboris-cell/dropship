@@ -3,6 +3,7 @@
 namespace App\Services\Dropshipping;
 
 use App\Enums\Dropshipping\SupplierProductStatus;
+use App\Models\Dropshipping\AutomationRule;
 use App\Models\Dropshipping\ProductSyncLog;
 use App\Models\Dropshipping\Supplier;
 use App\Models\Dropshipping\SupplierCategory;
@@ -50,8 +51,8 @@ class Catalog
 
                 return $product;
             });
-            $this->shipping($product, $api);
-            $this->reprice($product);
+            $this->shipping($product, $api, isExact: false);
+            AutomationRule::isOn(AutomationRule::PRICING) ? $this->reprice($product) : $product->update(['needs_reprice' => true]);
 
             return ['product' => $product->refresh(), 'is_new' => true];
         });
@@ -105,19 +106,48 @@ class Catalog
         $this->publisher->refresh($product);
     }
 
+    /** Tačna dostava i cijena, neposredno prije objave. */
+    public function prepare(SupplierProduct $product, SupplierAdapter $api): void
+    {
+        if (! $product->shipping_is_exact) {
+            $this->shipping($product, $api, isExact: true);
+        }
+
+        $this->reprice($product);
+    }
+
     /** Zaustavlja prodaju, a podatke zadržava. */
     public function withdraw(SupplierProduct $product, string $reason): void
     {
+        if ($product->status === SupplierProductStatus::Archived) {
+            $product->update(['synced_at' => now()]);
+
+            return;
+        }
+
         $this->log($product, 'status', $product->status->getLabel(), $reason);
         $product->variants()->update(['stock' => 0]);
         $product->update(['stock' => 0, 'is_available' => false, 'problem' => $reason, 'synced_at' => now(), 'status' => SupplierProductStatus::Archived]);
         $this->publisher->refresh($product);
     }
 
+    /** Zaliha je nepoznata, pa se prodaja zaustavlja do prve uspješne provjere. */
+    public function suspend(SupplierProduct $product, string $reason): void
+    {
+        if ($product->stock > 0) {
+            $this->log($product, 'stock', $product->stock, 0);
+        }
+        $product->variants()->update(['stock' => 0]);
+        $product->update(['stock' => 0, 'is_available' => false, 'problem' => $reason]);
+        $this->publisher->refresh($product);
+    }
+
     private function update(SupplierProduct $product, array $data, SupplierAdapter $api): void
     {
-        $oldStock = $product->stock;
+        [$oldStock, $oldFrom, $oldShipping] = [$product->stock, $product->ship_from, $product->shipping_cost];
         $costs = $product->variants()->pluck('cost_usd', 'id');
+        // Poslije neuspjelih provjera razlog se briše ponovnim računanjem.
+        $hadFailures = $product->sync_failures > 0 || $product->status === SupplierProductStatus::Archived;
 
         DB::transaction(function () use ($product, $data) {
             if ($product->sku !== $data['sku']) {
@@ -140,8 +170,9 @@ class Catalog
             $this->log($product, 'status', SupplierProductStatus::Archived->getLabel(), $product->status->getLabel());
         }
 
-        if ($product->shipping_checked_at === null || $product->shipping_checked_at->lt(now()->subDays(3)) || $product->wasChanged('ship_from')) {
-            $this->shipping($product, $api);
+        $isPublished = $product->isPublished();
+        if ($product->shipping_checked_at === null || $product->ship_from !== $oldFrom || $product->shipping_checked_at->lt(now()->subDays(3))) {
+            $this->shipping($product, $api, isExact: $isPublished);
         }
 
         if (($oldStock > 0) !== ($product->stock > 0)) {
@@ -149,8 +180,8 @@ class Catalog
         }
 
         $isCostChanged = $product->variants()->pluck('cost_usd', 'id')->toArray() !== $costs->toArray();
-        if ($isCostChanged || $product->needs_reprice || $product->wasChanged('shipping_cost') || $product->price_min === null) {
-            if (Automation::allowsPriceSync()) {
+        if ($hadFailures || $isCostChanged || $product->needs_reprice || $product->shipping_cost !== $oldShipping || $product->price_min === null) {
+            if (AutomationRule::isOn($isPublished ? AutomationRule::SYNC_PRICES : AutomationRule::PRICING)) {
                 $this->reprice($product);
 
                 return;
@@ -257,12 +288,17 @@ class Catalog
     }
 
     /** Najjeftinija dostava koja poštuje najduži dozvoljeni rok. */
-    private function shipping(SupplierProduct $product, SupplierAdapter $api): void
+    private function shipping(SupplierProduct $product, SupplierAdapter $api, bool $isExact): void
     {
         $variant = $product->variants()->where('is_active', true)->orderByDesc('weight')->first();
-        $option = $variant && $product->ship_from
-            ? self::chooseShipping($api->shipping([['variant_id' => $variant->supplier_variant_id, 'quantity' => 1]], $product->ship_from, Settings::get('country')))
-            : null;
+        $ask = fn () => $api->shipping([['variant_id' => $variant->supplier_variant_id, 'quantity' => 1]], $product->ship_from, Settings::get('country'));
+        $options = match (true) {
+            ! $variant || ! $product->ship_from => [],
+            $isExact => $ask(),
+            // Pri uvozu je dovoljna procjena: roba iste težine i vrste iz istog skladišta ima istu dostavu. To štedi pola kvote.
+            default => Cache::remember('dropshipping-dostava-'.sha1(json_encode([$product->supplier_id, $product->ship_from, Settings::get('country'), (int) ceil(($variant->weight ?? 0) / 100), $product->original_data['productProEnSet'] ?? null])), now()->addDays(7), $ask),
+        };
+        $option = self::chooseShipping($options);
         $cost = $option && ExchangeRate::rate() ? round(ExchangeRate::toShop($option['cost']), 2) : null;
 
         if ($product->shipping_checked_at && number_format((float) $product->shipping_cost, 2) !== number_format((float) $cost, 2)) {
@@ -270,7 +306,7 @@ class Catalog
         }
 
         $product->update([
-            'shipping_cost' => $cost, 'shipping_method' => $option['method'] ?? null,
+            'shipping_is_exact' => $isExact, 'shipping_cost' => $cost, 'shipping_method' => $option['method'] ?? null,
             'delivery_days_min' => $option['days_min'] ?? null, 'delivery_days_max' => $option['days_max'] ?? null,
             // Bez kursa se dostava ne može preračunati, pa se pita ponovo.
             'shipping_checked_at' => ExchangeRate::rate() ? now() : null,

@@ -22,7 +22,7 @@ class Supplier extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'is_approved' => 'boolean', 'checked_at' => 'datetime'];
+        return ['is_active' => 'boolean', 'is_approved' => 'boolean', 'checked_at' => 'datetime', 'webhook_at' => 'datetime'];
     }
 
     public function products(): HasMany
