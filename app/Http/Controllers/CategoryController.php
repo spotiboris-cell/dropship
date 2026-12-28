@@ -24,10 +24,10 @@ class CategoryController extends Controller
         $category = $sub ? $parent->children->firstWhere('slug', $sub) ?? abort(404) : $parent;
         $ids = $sub ? [$category->id] : [$parent->id, ...$parent->children->pluck('id')];
 
-        $inCategory = fn () => Product::active()->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $ids));
+        $inCategory = fn () => Product::listed()->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $ids));
 
-        $brands = Brand::whereHas('products', fn ($q) => $q->active()->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $ids)))
-            ->withCount(['products' => fn ($q) => $q->active()->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $ids))])
+        $brands = Brand::whereHas('products', fn ($q) => $q->listed()->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $ids)))
+            ->withCount(['products' => fn ($q) => $q->listed()->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $ids))])
             ->orderByDesc('products_count')->orderBy('name')->get();
 
         $filters = [

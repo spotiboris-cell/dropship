@@ -62,9 +62,9 @@
 
     <section class="mt-16 rounded-[clamp(28px,4vw,56px)] bg-ink text-white md:mt-28">
         <div class="wrap flex flex-col gap-8 py-12 md:gap-15 md:py-22">
-            <h2 class="title max-w-[14em]">Danas naručiš, platiš kad stigne</h2>
+            <h2 class="title max-w-[14em]">{{ \App\Services\Payments::isCashOnly() ? 'Danas naručiš, platiš kad stigne' : 'Danas naručiš, brzo stiže' }}</h2>
             <ol class="grid gap-4.5 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ([['Do 13 sati', 'Narudžbe radnim danom šaljemo isti dan.'], [\App\Support\Shop::deliveryTime(), 'Kurir dolazi na adresu bilo gdje u '.\App\Support\Shop::countryName().'.'], ['Pouzećem', 'Plaćaš kuriru. Kartica i registracija nisu potrebne.'], [\App\Models\Setting::get('return_days', '14').' dana', 'Možeš odustati od kupnje bez objašnjenja.']] as [$big, $small])
+                @foreach ([['Do 13 sati', 'Narudžbe radnim danom šaljemo isti dan.'], [\App\Support\Shop::deliveryTime(), 'Kurir dolazi na adresu bilo gdje u '.\App\Support\Shop::countryName().'.'], \App\Services\Payments::isCashOnly() ? ['Pouzećem', 'Plaćaš kuriru. Kartica i registracija nisu potrebne.'] : ['Bez registracije', 'Plaćaš '.\App\Services\Payments::text().'.'], [\App\Models\Setting::get('return_days', '14').' dana', 'Možeš odustati od kupnje bez objašnjenja.']] as [$big, $small])
                     <li class="flex flex-col gap-2.5 border-t-3 border-white pt-5"><span class="text-[clamp(26px,2.5vw,34px)] font-bold leading-[1.05] tracking-tight">{{ $big }}</span><span class="text-soft">{{ $small }}</span></li>
                 @endforeach
             </ol>

@@ -69,7 +69,9 @@ git merge osnova/main
 - Stranice, baneri, preusmjerenja, korisnici s dvije uloge
 - Uvoz oglasa s OLX-a, s prijedlozima novih marki i kategorija; samo za trgovine u BiH, isključen je dok se ne upiše OLX trgovina
 - Postavljanje i nadogradnja na hostingu bez SSH-a
+- Plaćanje pouzećem, karticom (Stripe) i uplatom na račun; kupac vidi samo ono što je podešeno
+- Dropshipping Agent za CJdropshipping, isključen je dok se ne upiše ključ; upute su u [docs/DROPSHIPPING-AGENT.md](docs/DROPSHIPPING-AGENT.md)
 
 ## Šta osnova nema
 
-Varijante proizvoda (veličina, boja), kartično plaćanje, više jezika i više valuta u istoj trgovini.
+Više jezika i više valuta u istoj trgovini. Varijante (veličina, boja) postoje samo za proizvode dobavljača, a povrat novca se radi ručno na Stripeu ili u banci.

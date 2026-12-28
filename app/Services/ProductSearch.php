@@ -15,7 +15,7 @@ class ProductSearch
     {
         $whole = Text::normalize($term);
         $words = Text::words($term);
-        $query = Product::query()->active();
+        $query = Product::query()->listed();
 
         if ($whole === '') {
             return $query->whereRaw('1 = 0');

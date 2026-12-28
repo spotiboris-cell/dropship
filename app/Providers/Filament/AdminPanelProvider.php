@@ -2,6 +2,12 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Dropshipping\Widgets\AgentStats;
+use App\Filament\Dropshipping\Widgets\BestSellersChart;
+use App\Filament\Dropshipping\Widgets\CategoryProfitChart;
+use App\Filament\Dropshipping\Widgets\ImportsChart;
+use App\Filament\Dropshipping\Widgets\LatestProblems;
+use App\Filament\Dropshipping\Widgets\SalesChart;
 use App\Filament\InitialAvatar;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\OlxAds;
@@ -133,6 +139,9 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
+            ->discoverPages(in: app_path('Filament/Dropshipping/Pages'), for: 'App\Filament\Dropshipping\Pages')
+            // Ne kroz discoverWidgets, jer bi se pojavili i na glavnoj nadzornoj ploči.
+            ->livewireComponents([AgentStats::class, SalesChart::class, ImportsChart::class, CategoryProfitChart::class, BestSellersChart::class, LatestProblems::class])
             ->pages([Dashboard::class, Visits::class, OlxAds::class, PhoneApp::class])
             ->middleware([
                 EncryptCookies::class,

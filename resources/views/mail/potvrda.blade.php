@@ -1,7 +1,18 @@
 <x-mail::message>
 # Hvala, primili smo narudžbu {{ $order->number }}
 
+@if ($order->payment_method === 'racun' && $order->awaitsPayment())
+Šaljemo je čim uplata stigne na račun.
+
+Primatelj: {{ \App\Models\Setting::get('bank_recipient') }}<br>
+IBAN: {{ \App\Models\Setting::get('bank_iban') }}<br>
+Iznos: {{ \App\Support\Text::km($order->total) }}<br>
+Poziv na broj: {{ $order->number }}
+@elseif ($order->paid_at)
+Narudžba je plaćena i pripremamo je za slanje. Status možeš pogledati [na našoj stranici]({{ route('checkout.done', $order->checkout_token) }}).
+@else
 Paket stiže za {{ \App\Support\Shop::deliveryTime() }} radnim danom. Plaćaš kuriru.
+@endif
 
 @include('mail.stavke')
 

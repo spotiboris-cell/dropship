@@ -44,6 +44,16 @@ return [
             'after_commit' => false,
         ],
 
+        // Dropshipping Agent ima svoj red, pa ostatak trgovine i dalje radi bez njega. Obrađuje ga komanda shop:dropshipping.
+        'dropshipping' => [
+            'driver' => 'database',
+            'connection' => env('DB_QUEUE_CONNECTION'),
+            'table' => env('DB_QUEUE_TABLE', 'jobs'),
+            'queue' => 'dropshipping',
+            'retry_after' => 900,
+            'after_commit' => true,
+        ],
+
         'beanstalkd' => [
             'driver' => 'beanstalkd',
             'host' => env('BEANSTALKD_QUEUE_HOST', 'localhost'),

@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Page;
 use App\Models\Setting;
+use App\Services\Payments;
 
 /** Oznake kao {telefon} u tekstovima stranica zamjenjuje podacima iz Postavki trgovine. */
 class PageText
@@ -30,6 +31,22 @@ class PageText
         return str(strtr((string) $page->body, self::values()))->sanitizeHtml()->toString();
     }
 
+    /** Opisuje samo načine koji su stvarno uključeni, pa uvjeti kupnje uvijek odgovaraju blagajni. */
+    private static function payment(): string
+    {
+        if (Payments::isCashOnly()) {
+            return 'Plaćaš gotovinom kuriru kada preuzmeš paket. Kartice i plaćanje unaprijed ne primamo.';
+        }
+
+        $texts = array_intersect_key([
+            Payments::CASH => 'Pouzećem plaćaš gotovinom kuriru kada preuzmeš paket.',
+            Payments::BANK => 'Kod uplate na račun podatke za uplatu dobivaš odmah nakon narudžbe, a paket šaljemo kad uplata stigne.',
+            Payments::CARD => 'Karticom plaćaš na zaštićenoj stranici pružatelja platnih usluga Stripe, odmah nakon narudžbe.',
+        ], $methods = Payments::methods());
+
+        return implode(' ', $texts).(isset($methods[Payments::CASH]) ? ' Proizvode koje šalje naš dobavljač ne možeš platiti pouzećem.' : '');
+    }
+
     /** @return array<string, string> */
     private static function values(): array
     {
@@ -44,6 +61,7 @@ class PageText
             '{cijena_dostave}' => Text::shortKm(Shop::deliveryFee()),
             '{besplatna_dostava}' => Text::shortKm(Shop::freeDeliveryOver()),
             '{rok_dostave}' => e(Shop::deliveryTime()),
+            '{placanje}' => e(self::payment()),
             '{rok_povrata}' => e((string) Setting::get('return_days', '14')),
             '{podaci_firme}' => implode('<br>', array_filter([
                 e((string) Setting::get('company')),

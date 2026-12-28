@@ -52,7 +52,7 @@
                     <section class="label">
                         <div class="part"><span class="small">Pošiljatelj</span><strong>{{ $sender['name'] }}</strong><br>{{ $sender['address'] }}<br>Tel. {{ $sender['phone'] }}</div>
                         <div class="part to"><span class="small">Primatelj</span><strong>{{ $order->name }}</strong>{{ $order->address }}<br><b>{{ $order->postal_code }} {{ $order->city }}</b><br>Tel. <b>{{ $order->phone }}</b></div>
-                        <div class="part cod"><span class="small">Otkupnina</span>{{ Text::km($order->total) }}</div>
+                        <div class="part cod"><span class="small">{{ $order->paid_at ? 'Plaćeno, otkupnina' : 'Otkupnina' }}</span>{{ Text::km($order->paid_at ? 0 : $order->total) }}</div>
                         @if ($order->note)<div class="part note"><span class="small">Napomena kupca</span>{{ $order->note }}</div>@endif
                         <div class="foot"><span>Narudžba <b>{{ $order->number }}</b></span><span>{{ (int) $order->items_sum_quantity }} kom.</span><span>{{ $order->created_at->format('d. m. Y.') }}</span></div>
                     </section>

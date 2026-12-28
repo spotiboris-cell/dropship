@@ -10,6 +10,7 @@ use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Models\Category;
 use App\Models\Label;
 use App\Models\Product;
+use App\Services\Dropshipping\Module;
 use App\Support\Text;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -155,6 +156,7 @@ class ProductResource extends Resource
                 Filter::make('review')->label('Za provjeru')->query(fn (Builder $query) => $query->whereNotNull('review_note')),
                 Filter::make('no_photo')->label('Bez fotografije')->query(fn (Builder $query) => $query->doesntHave('images')),
                 Filter::make('no_stock')->label('Nema na zalihi')->query(fn (Builder $query) => $query->where('stock', 0)),
+                Filter::make('main')->label('Samo glavni proizvodi')->query(fn (Builder $query) => Module::isReady() ? $query->whereNull('variant_of_id') : $query),
                 Filter::make('sale')->label('Na akciji')->query(fn (Builder $query) => $query->onSale()),
             ])
             ->filtersFormColumns(['default' => 1, 'sm' => 2])

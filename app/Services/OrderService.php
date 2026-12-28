@@ -7,6 +7,8 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Services\Dropshipping\Module;
+use App\Services\Dropshipping\Orders;
 use App\Support\Shop;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -16,12 +18,12 @@ class OrderService
     /**
      * Sprema narudžbu i skida robu sa zalihe u jednoj transakciji.
      *
-     * @param  array{name: string, phone: string, email: ?string, address: string, postal_code: string, city: string, note: ?string}  $data
+     * @param  array{name: string, phone: string, email: ?string, address: string, postal_code: string, city: string, note: ?string, payment_method?: ?string}  $data
      * @param  array<int, int>  $quantities
      */
     public function place(array $data, array $quantities, string $token): Order
     {
-        return DB::transaction(function () use ($data, $quantities, $token) {
+        $order = DB::transaction(function () use ($data, $quantities, $token) {
             ksort($quantities);
 
             // Zaključani redovi: dva kupca ne mogu kupiti isti posljednji komad.
@@ -35,13 +37,15 @@ class OrderService
 
             $subtotal = round($products->sum(fn (Product $p) => (float) $p->currentPrice() * $quantities[$p->id]), 2);
             $delivery = Shop::deliveryFor($subtotal);
-            $contact = collect($data)->except('note')->all();
+            $contact = collect($data)->except(['note', 'payment_method'])->all();
 
             $order = Order::create($contact + [
                 'checkout_token' => $token,
                 'customer_id' => Customer::create($contact)->id,
                 'status' => OrderStatus::New,
                 'note' => $data['note'] ?? null,
+                // Dok nadogradnja baze nije završena, kolone još nema.
+                ...(Module::isReady() ? ['payment_method' => $data['payment_method'] ?? null] : []),
                 'subtotal' => $subtotal,
                 'delivery_fee' => $delivery,
                 'total' => $subtotal + $delivery,
@@ -68,6 +72,11 @@ class OrderService
 
             return $order;
         }, attempts: 3);
+
+        // Greška agenta ne smije poništiti narudžbu. Propuštenu narudžbu poslije pronalazi shop:dropshipping.
+        rescue(fn () => app(Orders::class)->register($order));
+
+        return $order;
     }
 
     public function changeStatus(Order $order, OrderStatus $to, ?int $userId = null): void

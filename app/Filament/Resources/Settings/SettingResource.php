@@ -43,6 +43,8 @@ class SettingResource extends Resource
                     'pdv' => 'HR i 11 znamenki, npr. HR12345678901.',
                     'registar' => 'Npr. Trgovački sud u Zagrebu, MBS 080000000, temeljni kapital 2.500,00 € uplaćen u cijelosti, direktor Ime Prezime.',
                     'olx_shop' => 'Npr. https://olx.ba/shops/naziv. Kad je upisana, u izborniku se pojavi OLX oglasi.',
+                    'cash_on_delivery' => 'Proizvodi dobavljača se nikad ne plaćaju pouzećem, bez obzira na ovu postavku.',
+                    'bank_iban' => 'Kad upišeš IBAN i primatelja, kupci mogu platiti uplatom na račun.',
                     default => null,
                 })
                 ->rules(fn (Setting $record) => match ($record->key) {
@@ -60,6 +62,8 @@ class SettingResource extends Resource
                             $fail('Upiši od 1 do 10 adresa.');
                         }
                     }],
+                    'cash_on_delivery' => ['in:da,ne'],
+                    'bank_iban' => ['regex:/^[A-Z]{2}\d{2}[A-Z0-9 ]{10,40}$/'],
                     'email' => ['email'],
                     'olx_shop' => [function (string $attribute, mixed $value, Closure $fail) {
                         if (Shop::olxAddress((string) $value) === null) {
