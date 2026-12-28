@@ -200,7 +200,7 @@ class ProductImport
                 continue;
             }
 
-            $label = ProductExport::COLUMNS[$key][0];
+            $label = ProductExport::title($key);
 
             if ($raw instanceof DateTimeInterface) {
                 $fail("Excel je u koloni „{$label}“ broj pretvorio u datum. Upiši ga ponovo.");
@@ -362,7 +362,7 @@ class ProductImport
             return (float) $value;
         }
 
-        $text = preg_replace('/\s|\x{00A0}|KM$/iu', '', (string) $this->text($value));
+        $text = preg_replace('/\s|\x{00A0}|(?:KM|€|EUR)$/iu', '', (string) $this->text($value));
 
         return match (true) {
             (bool) preg_match('/^\d+([.,]\d{1,2})?$/', $text) => (float) str_replace(',', '.', $text),
@@ -426,7 +426,7 @@ class ProductImport
     {
         $known = [];
         foreach (ProductExport::COLUMNS as $key => [$label]) {
-            $known[$this->key($label)] = $key;
+            $known[$this->key($label)] = $known[$this->key(ProductExport::title($key))] = $key;
         }
 
         $columns = [];

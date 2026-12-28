@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Text;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
@@ -42,7 +43,7 @@ class Setting extends Model
     public static function addMissing(): void
     {
         foreach (self::DEFAULTS as $key => [$label, $value]) {
-            self::firstOrCreate(['key' => $key], ['label' => $label, 'value' => $value]);
+            self::firstOrCreate(['key' => $key], ['label' => str_replace('KM', Text::currency(), $label), 'value' => $value]);
         }
     }
 

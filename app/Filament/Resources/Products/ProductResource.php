@@ -10,6 +10,7 @@ use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Models\Category;
 use App\Models\Label;
 use App\Models\Product;
+use App\Support\Text;
 use BackedEnum;
 use Filament\Actions\BulkAction;
 use Filament\Actions\EditAction;
@@ -61,9 +62,9 @@ class ProductResource extends Resource
                 Textarea::make('description')->label('Opis')->rows(4)->columnSpanFull(),
             ]),
             Section::make('Prodaja')->columns(2)->columnSpanFull()->schema([
-                TextInput::make('price')->label('Cijena (KM)')->numeric()->minValue(0)->maxValue(99999)->required()
+                TextInput::make('price')->label('Cijena ('.Text::currency().')')->numeric()->minValue(0)->maxValue(99999)->required()
                     ->helperText('Proizvod s cijenom 0 ostaje skriven.'),
-                TextInput::make('sale_price')->label('Akcijska cijena (KM)')->numeric()->minValue(0.01)->lt('price')
+                TextInput::make('sale_price')->label('Akcijska cijena ('.Text::currency().')')->numeric()->minValue(0.01)->lt('price')
                     ->helperText('Ostavi prazno ako nije na akciji.'),
                 TextInput::make('stock')->label('Zaliha')->integer()->minValue(0)->maxValue(100000)->default(config('shop.default_stock'))->required()
                     ->hiddenOn('edit'),
@@ -97,8 +98,8 @@ class ProductResource extends Resource
             ->columns([
                 ImageColumn::make('mainImage.path')->label('')->disk('public')->imageSize(48),
                 TextColumn::make('name')->label('Naziv')->searchable(['name', 'sku'])->sortable()->wrap()->extraAttributes(['style' => 'min-width: 16rem'])->description(fn (Product $record) => $record->sku),
-                TextInputColumn::make('price')->label('Cijena (KM)')->rules(fn (Product $record) => ['required', 'numeric', 'max:99999', 'min:'.($record->sale_price !== null ? $record->sale_price + 0.01 : 0)])->sortable(),
-                TextInputColumn::make('sale_price')->label('Akcija (KM)')->rules(fn (Product $record) => ['nullable', 'numeric', 'min:0.01', 'lt:'.$record->price]),
+                TextInputColumn::make('price')->label('Cijena ('.Text::currency().')')->rules(fn (Product $record) => ['required', 'numeric', 'max:99999', 'min:'.($record->sale_price !== null ? $record->sale_price + 0.01 : 0)])->sortable(),
+                TextInputColumn::make('sale_price')->label('Akcija ('.Text::currency().')')->rules(fn (Product $record) => ['nullable', 'numeric', 'min:0.01', 'lt:'.$record->price]),
                 TextInputColumn::make('stock')->label('Zaliha')->rules(['required', 'integer', 'min:0', 'max:100000'])->sortable()
                     ->updateStateUsing(function (Product $record, $state) {
                         $record->setStock((int) $state, auth()->id());

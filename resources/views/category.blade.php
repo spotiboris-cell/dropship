@@ -18,8 +18,8 @@
             @if ($brands->isNotEmpty())
                 <select name="marka" aria-label="Marka" class="pill col-span-2 min-w-0 max-w-full bg-tile"><option value="">Sve marke</option>@foreach ($brands as $b)<option value="{{ $b->slug }}" @selected($b->slug === $filters['marka'])>{{ $b->name }} ({{ $b->products_count }})</option>@endforeach</select>
             @endif
-            <input name="od" value="{{ $filters['od'] }}" inputmode="decimal" aria-label="Cijena od, KM" placeholder="Cijena od" class="pill w-full min-w-0 md:w-33 bg-tile">
-            <input name="do" value="{{ $filters['do'] }}" inputmode="decimal" aria-label="Cijena do, KM" placeholder="Cijena do" class="pill w-full min-w-0 md:w-33 bg-tile">
+            <input name="od" value="{{ $filters['od'] }}" inputmode="decimal" aria-label="Cijena od, {{ \App\Support\Text::currency() }}" placeholder="Cijena od" class="pill w-full min-w-0 md:w-33 bg-tile">
+            <input name="do" value="{{ $filters['do'] }}" inputmode="decimal" aria-label="Cijena do, {{ \App\Support\Text::currency() }}" placeholder="Cijena do" class="pill w-full min-w-0 md:w-33 bg-tile">
             <label class="pill gap-2.5 bg-tile"><input type="checkbox" name="dostupno" value="1" @checked($filters['dostupno']) class="size-5 accent-action">Na zalihi</label>
             <select name="red" aria-label="Poredaj" class="pill min-w-0 max-w-full bg-tile md:ml-auto">@foreach (['' => 'Najprodavanije', 'cijena' => 'Cijena, niža prvo', '-cijena' => 'Cijena, viša prvo', 'naziv' => 'Naziv, A do Ž', 'novo' => 'Najnovije'] as $value => $label)<option value="{{ $value }}" @selected($value === (string) $filters['red'])>{{ $label }}</option>@endforeach</select>
             <noscript><button class="btn bg-ink">Primijeni</button></noscript>

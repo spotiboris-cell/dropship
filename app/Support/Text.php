@@ -20,14 +20,21 @@ class Text
         return array_values(array_filter($words, fn (string $word) => $word !== ''));
     }
 
+    /** Oznaka valute trgovine: KM ili €. */
+    public static function currency(): string
+    {
+        return config('shop.currency') === 'EUR' ? '€' : 'KM';
+    }
+
     /** Iznos u rečenici: 12 KM, ali 12,50 KM. */
     public static function shortKm(float|string $amount): string
     {
         return str_replace(',00', '', self::km($amount));
     }
 
+    /** Iznos u valuti trgovine, npr. 12,50 KM ili 12,50 €. */
     public static function km(float|string $amount): string
     {
-        return number_format((float) $amount, 2, ',', '.').' KM';
+        return number_format((float) $amount, 2, ',', '.').' '.self::currency();
     }
 }

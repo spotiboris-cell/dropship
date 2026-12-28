@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\Text;
 use Illuminate\Database\Eloquent\Builder;
 use OpenSpout\Common\Entity\Cell\EmptyCell;
 use OpenSpout\Common\Entity\Cell\NumericCell;
@@ -37,6 +38,12 @@ class ProductExport
         'review_note' => ['Za provjeru (kupci ne vide)', 30],
     ];
 
+    /** Naslov kolone u valuti trgovine. */
+    public static function title(string $key): string
+    {
+        return str_replace('(KM)', '('.Text::currency().')', self::COLUMNS[$key][0]);
+    }
+
     /** @param Builder<Product>|null $query */
     public function write(string $path, ?Builder $query = null): void
     {
@@ -52,7 +59,7 @@ class ProductExport
         $sheet = $writer->getCurrentSheet();
         $sheet->setName('Artikli');
         $sheet->setSheetView((new SheetView)->setFreezeRow(2)->setFreezeColumn('C'));
-        $writer->addRow($this->row(array_column(self::COLUMNS, 0), $bold));
+        $writer->addRow($this->row(array_map(self::title(...), array_keys(self::COLUMNS)), $bold));
 
         ($query ?? Product::query())->clone()->reorder()->with(['brand', 'categories.parent', 'codes'])->lazyById(300)
             ->each(fn (Product $product) => $writer->addRow($this->row(self::values($product))));
