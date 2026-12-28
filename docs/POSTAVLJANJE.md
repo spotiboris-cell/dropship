@@ -40,6 +40,7 @@ Klikni **Save Changes**. Ove lozinke ne šalji u chat.
 2. U polje **Command** upiši naredbu, a `KORISNIK` zamijeni svojim korisničkim imenom u cPanelu:
    `sh /home/KORISNIK/public_html/trgovina/postavi.sh`
 3. Pričekaj dvije minute i u mapi `trgovina` otvori `postavljanje.txt`. Na kraju treba pisati **GOTOVO**. Ako piše GREŠKA, kopiraj mi tu poruku.
+   Red `PHP:` u toj datoteci pokazuje verziju, npr. `ea-php84` je PHP 8.4. U **MultiPHP Manageru** izaberi tu istu verziju za pikni.com.hr.
 4. Obriši taj cron zadatak, a u `.env` obriši lozinku iza `ADMIN_PASSWORD=`.
 
 Red `APP_KEY` u `.env` od sada više ne mijenjaj, jer su njime zaključani spremljeni ključevi.
