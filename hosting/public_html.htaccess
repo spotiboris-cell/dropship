@@ -1,19 +1,19 @@
-# Glavna domena otvara trgovinu iz mape trgovina/public. Prije upotrebe zamijeni primjer.com svojom domenom.
+# Glavna domena otvara trgovinu iz mape trgovina/public.
 # Ostale adrese na ovom hostingu (npr. webmail i certifikati) ostaju kakve jesu.
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    RewriteCond %{HTTP_HOST} ^(www\.)?primjer\.com(:\d+)?$ [NC]
+    RewriteCond %{HTTP_HOST} ^(www\.)?nuvera\.hr(:\d+)?$ [NC]
     RewriteCond %{REQUEST_URI} !^/\.well-known/
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !=https
-    RewriteRule ^ https://primjer.com%{REQUEST_URI} [R=301,L]
+    RewriteRule ^ https://nuvera.hr%{REQUEST_URI} [R=301,L]
 
-    RewriteCond %{HTTP_HOST} ^(www\.)?primjer\.com(:\d+)?$ [NC]
+    RewriteCond %{HTTP_HOST} ^(www\.)?nuvera\.hr(:\d+)?$ [NC]
     RewriteCond %{REQUEST_URI} !^/(\.well-known|trgovina)/
-    RewriteRule ^(.+)/$ https://primjer.com/$1 [R=301,L]
+    RewriteRule ^(.+)/$ https://nuvera.hr/$1 [R=301,L]
 
-    RewriteCond %{HTTP_HOST} ^(www\.)?primjer\.com(:\d+)?$ [NC]
+    RewriteCond %{HTTP_HOST} ^(www\.)?nuvera\.hr(:\d+)?$ [NC]
     RewriteCond %{REQUEST_URI} !^/\.well-known/
     RewriteCond %{REQUEST_URI} !^/trgovina/public/
     RewriteRule ^(.*)$ trgovina/public/$1 [L]
