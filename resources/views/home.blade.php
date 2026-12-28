@@ -7,7 +7,7 @@
     <section class="wrap flex flex-col gap-8 pt-30 md:gap-12 md:pt-36">
         <div class="flex items-center justify-between gap-8 rounded-4xl bg-band p-7 max-[379px]:gap-3 max-[379px]:p-5 text-white md:p-14">
             <h1 class="display whitespace-nowrap"><span class="sr-only">{{ \App\Support\Shop::name() }}. </span>Od nas <br>do tebe.</h1>
-            <x-mark class="w-[clamp(84px,22vw,290px)] max-[379px]:w-[20vw] shrink-0" />
+            <x-mark class="w-[clamp(76px,18vw,200px)] max-[379px]:w-[19vw] shrink-0" />
         </div>
         <x-search-box />
     </section>

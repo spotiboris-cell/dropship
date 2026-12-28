@@ -1,6 +1,6 @@
 <header class="sticky top-0 z-30 -mb-19 px-2 pt-3 md:px-7">
     <div class="relative mx-auto flex min-h-16 max-w-340 items-center gap-4 rounded-full bg-white pl-5 pr-2.5 max-[379px]:gap-2 max-[379px]:pl-3.5 max-[379px]:pr-1.5 shadow-bar md:gap-8">
-        <a href="{{ route('home') }}" class="flex min-h-11 shrink-0 items-center text-action"><x-logo class="h-6 w-auto max-[379px]:h-4 md:h-7" /></a>
+        <a href="{{ route('home') }}" class="flex min-h-11 shrink-0 items-center text-action"><x-logo class="h-8 w-auto max-[379px]:h-6 md:h-9" /></a>
 
         <details class="group" x-data @click.outside="$el.open = false" @keydown.escape="$el.open = false">
             <summary class="flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-medium"><span class="hidden md:inline">Kategorije</span><span class="md:hidden">Izbornik</span><x-sign name="down" size="18" class="transition group-open:rotate-180" /></summary>

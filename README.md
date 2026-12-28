@@ -4,7 +4,7 @@ Internetska trgovina pikni.com.hr za hrvatsko tržište, s cijenama u eurima. Na
 
 ## Izgled
 
-- Natpis je `<x-logo>`, a znak (ptić od slova p) `<x-mark>`. Slova preuzimaju boju teksta, a kljun je uvijek breskva.
+- Natpis je `<x-logo>`, a znak (slovo p s krugom) `<x-mark>`. Slova preuzimaju boju teksta, a krug je uvijek breskva.
 - Boje su na vrhu fajla `resources/css/app.css`, a boja administracije u `config/shop.php`.
 - Na breskvi stoji samo taman tekst. Font je Host Grotesk, a kupcu se obraćamo s ti.
 
