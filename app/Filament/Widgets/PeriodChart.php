@@ -11,7 +11,7 @@ abstract class PeriodChart extends ChartWidget
 {
     use ReadsPeriod;
 
-    protected const GRAY = '#8A98A5';
+    protected const GRAY = '#9a9d9b';
 
     protected ?string $maxHeight = '300px';
 
@@ -39,13 +39,13 @@ abstract class PeriodChart extends ChartWidget
                 indexAxis: $axis,
                 interaction: { mode: 'index', intersect: false, axis: $axis },
                 plugins: {
-                    legend: { display: $legend, position: 'bottom' },
-                    tooltip: { callbacks: { label: (c) => ' ' + c.dataset.label + ': ' + ($money
+                    legend: { display: $legend, position: 'top', align: 'end', labels: { boxWidth: 18, boxHeight: 0, padding: 16 } },
+                    tooltip: { backgroundColor: '#1a1c1b', padding: 10, cornerRadius: 8, displayColors: false, titleFont: { weight: '500' }, callbacks: { label: (c) => ' ' + c.dataset.label + ': ' + ($money
                         ? c.parsed.$value.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' KM'
                         : c.parsed.$value) } },
                 },
                 scales: {
-                    $value: { beginAtZero: true, border: { display: false }, ticks: { precision: 0, maxTicksLimit: $ticks, maxRotation: 0, callback: (v) => v.toLocaleString('de-DE') + ($money ? ' KM' : '') } },
+                    $value: { beginAtZero: true, border: { display: false }, grid: { color: 'rgba(140, 145, 142, .18)' }, ticks: { precision: 0, maxTicksLimit: $ticks, maxRotation: 0, callback: (v) => v.toLocaleString('de-DE') + ($money ? ' KM' : '') } },
                     $label: { grid: { display: false }, ticks: { autoSkip: $autoSkip, maxRotation: 0 } },
                 },
             }
@@ -59,7 +59,7 @@ abstract class PeriodChart extends ChartWidget
 
         return [
             'labels' => $values->keys()->all(),
-            'datasets' => [['label' => $label, 'data' => $values->values()->all(), 'backgroundColor' => config('shop.admin_color'), 'borderWidth' => 0, 'borderRadius' => 4, 'maxBarThickness' => 24]],
+            'datasets' => [['label' => $label, 'data' => $values->values()->all(), 'backgroundColor' => config('shop.admin_color'), 'borderWidth' => 0, 'borderRadius' => 4, 'maxBarThickness' => 18]],
         ];
     }
 }

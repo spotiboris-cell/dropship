@@ -12,7 +12,7 @@ class RevenueChart extends PeriodChart
 
     protected ?string $heading = 'Promet';
 
-    protected ?string $description = 'Bez dostave, otkazanih i vraćenih narudžbi. Sivo je jednako dug period prije izabranog.';
+    protected ?string $description = 'Bez dostave, otkazanih i vraćenih narudžbi. Isprekidano je jednako dug period prije izabranog.';
 
     protected bool $isMoney = true;
 
@@ -30,14 +30,14 @@ class RevenueChart extends PeriodChart
         $before = $period->previous();
         $before = array_values($before->group((new SalesReport($before))->dailyRevenue()));
         $points = count($now) > 1 ? 0 : 4;
-        $line = ['borderWidth' => 2, 'pointRadius' => $points, 'pointHoverRadius' => 5];
+        $line = ['borderWidth' => 2, 'pointRadius' => $points, 'pointHoverRadius' => 4, 'pointHoverBorderWidth' => 2, 'pointHoverBorderColor' => '#fff'];
 
         return [
             'labels' => array_keys($now),
             'datasets' => [
-                $line + ['label' => 'Izabrani period', 'data' => array_values($now), 'borderColor' => config('shop.admin_color'), 'backgroundColor' => 'rgba(10, 132, 214, 0.1)', 'pointBackgroundColor' => config('shop.admin_color'), 'fill' => true],
+                $line + ['label' => 'Izabrani period', 'data' => array_values($now), 'borderColor' => config('shop.admin_color'), 'backgroundColor' => config('shop.admin_color').'14', 'pointBackgroundColor' => config('shop.admin_color'), 'fill' => true],
                 // Mjeseci nisu jednako dugi, pa prethodni period može imati stupac više ili manje.
-                $line + ['label' => 'Period prije toga', 'data' => array_slice(array_pad($before, count($now), 0), 0, count($now)), 'borderColor' => self::GRAY, 'backgroundColor' => self::GRAY, 'pointBackgroundColor' => self::GRAY, 'fill' => false],
+                ['label' => 'Period prije toga', 'data' => array_slice(array_pad($before, count($now), 0), 0, count($now)), 'borderColor' => self::GRAY, 'backgroundColor' => self::GRAY, 'pointBackgroundColor' => self::GRAY, 'fill' => false, 'borderDash' => [4, 4], 'borderWidth' => 1.5] + $line,
             ],
         ];
     }

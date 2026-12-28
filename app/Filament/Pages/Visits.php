@@ -13,7 +13,6 @@ use App\Filament\Widgets\Visits\VisitorChart;
 use App\Filament\Widgets\Visits\VisitStats;
 use BackedEnum;
 use Filament\Notifications\Notification;
-use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\HtmlString;
@@ -28,7 +27,7 @@ class Visits extends Dashboard
 
     protected static ?string $navigationLabel = 'Posjete';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-chart-column';
 
     protected static ?int $navigationSort = -1;
 
@@ -38,6 +37,21 @@ class Visits extends Dashboard
             Notification::make()->warning()->title('Prvo klikni „Završi nadogradnju“ na nadzornoj ploči.')->send();
             $this->redirect(Dashboard::getUrl());
         }
+    }
+
+    public function getHeading(): string
+    {
+        return 'Posjete';
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [];
+    }
+
+    protected function beforeFilters(): array
+    {
+        return [];
     }
 
     public function getSubheading(): Htmlable

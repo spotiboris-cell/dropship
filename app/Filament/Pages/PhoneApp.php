@@ -8,7 +8,6 @@ use App\Services\PushNotifier;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
@@ -23,7 +22,7 @@ class PhoneApp extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Podešavanja';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDevicePhoneMobile;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-smartphone';
 
     protected static ?int $navigationSort = 10;
 
