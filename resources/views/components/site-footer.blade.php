@@ -1,5 +1,6 @@
 <footer class="bg-ink text-white">
     <div class="wrap flex flex-col gap-14 pb-8 pt-12 md:pt-22">
+        <x-logo class="h-9 w-auto self-start md:h-11" />
         <div class="flex flex-wrap gap-x-18 gap-y-10">
             <div class="flex grow-[999] basis-85 flex-col gap-1">
                 <h2 class="text-3xl font-bold tracking-tight md:text-[42px]">Trebaš pomoć?</h2>

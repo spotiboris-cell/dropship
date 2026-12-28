@@ -1,8 +1,12 @@
-# Osnova za webshopove
+# Nuvera
 
-Zajednička administracija i pozadina za sve webshopove, s neutralnim početnim izgledom. Laravel, MySQL/MariaDB, Blade, Tailwind i Filament. Kupovina je bez registracije, plaćanje pouzećem, karticom (Stripe) ili uplatom na račun. Cijene su u eurima, a tekstovi za kupce na hrvatskom.
+Internetska trgovina nuvera.hr za hrvatsko tržište, s cijenama u eurima. Napravljena je iz zajedničke osnove [webshop-osnova](https://github.com/spotiboris-cell/webshop-osnova), pa unaprjeđenja administracije idu prvo tamo, a ovamo se prenose prema [NOVI-PROJEKAT.md](NOVI-PROJEKAT.md).
 
-**Nova trgovina se pravi po uputi u [NOVI-PROJEKAT.md](NOVI-PROJEKAT.md).** Ovaj repozitorij nema proizvode, logotip, podatke firme ni lozinke i takav treba ostati.
+## Izgled Nuvere
+
+- Natpis je `<x-logo>`, a znak (slovo v s krugom) `<x-mark>`. Slova preuzimaju boju teksta, a krug je uvijek breskva.
+- Boje su na vrhu fajla `resources/css/app.css`, a boja administracije u `config/shop.php`.
+- Na breskvi stoji samo taman tekst. Font je Host Grotesk, a kupcu se obraćamo s ti.
 
 ## Pokretanje na računaru
 

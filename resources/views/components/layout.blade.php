@@ -12,7 +12,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <meta property="og:site_name" content="{{ \App\Support\Shop::name() }}">
     <meta property="og:title" content="{{ $title ?? \App\Support\Shop::name() }}">
-    <meta property="og:image" content="{{ url($image ?? '/aplikacija/ikona-512.png') }}">
+    <meta property="og:image" content="{{ url($image ?? '/aplikacija/dijeljenje.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{ $head ?? '' }}
 </head>

@@ -5,10 +5,11 @@
     </x-slot>
 
     <section class="wrap flex flex-col gap-8 pt-30 md:gap-12 md:pt-36">
-        <div class="flex flex-wrap items-end justify-between gap-x-14 gap-y-7">
-            <h1 class="display min-w-0 grow basis-130">{{ \App\Support\Shop::name() }}</h1>
-            <div class="min-w-0 max-w-130 grow basis-100"><x-search-box /></div>
+        <div class="flex items-center justify-between gap-8 rounded-4xl bg-band p-7 text-white md:p-14">
+            <h1 class="display"><span class="sr-only">{{ \App\Support\Shop::name() }}. </span>Od nas <br>do tebe.</h1>
+            <x-mark class="w-[clamp(84px,22vw,290px)] shrink-0" />
         </div>
+        <x-search-box />
     </section>
 
     @if ($banner)
@@ -25,7 +26,7 @@
         <x-heading :href="route('categories')" link="Sve kategorije">Kategorije</x-heading>
         <div class="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4.5">
             @foreach ($categories as $category)
-                <a href="{{ $category->url() }}" class="flex min-h-40 flex-col justify-between gap-4 rounded-4xl bg-tile p-5 transition hover:bg-sky md:min-h-52 md:p-6">
+                <a href="{{ $category->url() }}" class="flex min-h-40 flex-col justify-between gap-4 rounded-4xl bg-sky p-5 transition hover:bg-tile md:min-h-52 md:p-6">
                     <span class="text-lg font-bold leading-tight tracking-tight md:text-2xl">{{ $category->name }}</span><span class="text-muted">Proizvoda: {{ $category->total }}</span>
                 </a>
             @endforeach

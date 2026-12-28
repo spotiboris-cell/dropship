@@ -17,7 +17,7 @@ return [
     'country' => env('SHOP_COUNTRY', 'HR'),
 
     // Boja dugmadi i grafova u administraciji. Uzmi tamniju boju, jer je tekst na dugmadima bijel.
-    'admin_color' => '#1f5a43',
+    'admin_color' => '#14432f',
 
     // Šta novi proizvod dobije kad se ne upiše drugačije.
     'default_stock' => 5,
