@@ -8,7 +8,7 @@ Upute su za hosting s cPanelom. Računaj da ti trebaju: domena pikni.com.hr spoj
 
 1. Provjeri da je domena pikni.com.hr tvoja i spojena na ovaj hosting.
 2. U cPanelu otvori **SSL/TLS Status** i pokreni **AutoSSL** za pikni.com.hr i www.pikni.com.hr. Pričekaj zelenu bravu.
-3. Otvori **MultiPHP Manager** i za pikni.com.hr izaberi PHP 8.3 ili noviji.
+3. Otvori **MultiPHP Manager** i za pikni.com.hr izaberi **inherit**. Zatim otvori **Select PHP Version**, izaberi 8.4 i na kartici **Extensions** uključi `dom`, `fileinfo`, `intl`, `mbstring` i `zip`. Ako tog izbornika nema, u MultiPHP Manageru izaberi PHP 8.4, a podršku hostinga pitaj je li uključen dodatak intl.
 4. Otvori **MySQL Database Wizard**. Napravi bazu i korisnika, pa uključi **ALL PRIVILEGES**. Zapiši puni naziv baze, korisnika i lozinku.
 
 ## 2. Prebaci datoteke
@@ -40,7 +40,7 @@ Klikni **Save Changes**. Ove lozinke ne šalji u chat.
 2. U polje **Command** upiši naredbu, a `KORISNIK` zamijeni svojim korisničkim imenom u cPanelu:
    `sh /home/KORISNIK/public_html/trgovina/postavi.sh`
 3. Pričekaj dvije minute i u mapi `trgovina` otvori `postavljanje.txt`. Na kraju treba pisati **GOTOVO**. Ako piše GREŠKA, kopiraj mi tu poruku.
-   Red `PHP:` u toj datoteci pokazuje verziju, npr. `ea-php84` je PHP 8.4. U **MultiPHP Manageru** izaberi tu istu verziju za pikni.com.hr.
+   Ako red `PHP:` počinje s `/opt/alt/`, u MultiPHP Manageru ostavi **inherit**. Ako u njemu piše npr. `ea-php84`, ondje izaberi tu istu verziju (PHP 8.4).
 4. Obriši taj cron zadatak, a u `.env` obriši lozinku iza `ADMIN_PASSWORD=`.
 
 Red `APP_KEY` u `.env` od sada više ne mijenjaj, jer su njime zaključani spremljeni ključevi.
