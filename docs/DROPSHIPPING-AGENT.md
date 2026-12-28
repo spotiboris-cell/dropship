@@ -29,6 +29,8 @@ Ključevi su samo na serveru. CJ ključ i token upisani u administraciji su šif
 ## Kako radi
 
 - **Uvoz** ide stranicu po stranicu u redu poslova, najviše 20.000 proizvoda. Isti proizvod se nikad ne uvozi dvaput, a sličan naziv ili ista fotografija se označe kao mogući duplikat. Jedan proizvod troši 10 CJ bodova, pa 20.000 proizvoda na besplatnom CJ računu traje oko 4 do 5 dana.
+- **Izbor najboljih proizvoda:** „Prvo uvezi“ određuje redoslijed. CJ ne daje broj prodaja, pa „Najčešće u drugim trgovinama“ koristi broj objava (`listedNum`), a „Trenutno u trendu“ CJ-ovu oznaku. Uz više kategorija ili skladišta broj proizvoda se ravnomjerno dijeli, pa prva kategorija ne potroši sve.
+- **Početni plan** na ekranu za uvoz pokreće poseban uvoz za svaku kategoriju webshopa, sa svojim brojem proizvoda. Usput pravi kategorije i povezuje ih s grupama dobavljača. Prijedlog u planu preskače potkategorije s posebnim EU pravilima, ali filter radi samo po nazivu, pa proizvode ipak treba pregledati.
 - **Cijena** = (nabava, dostava, carina i ostalo) + naknada za plaćanje + zarada + PDV, pa zaokruživanje. Marža je udio zarade u cijeni bez PDV-a, a markup dodatak na trošak. Proizvod ispod najmanje zarade ne može se objaviti.
 - **Varijante** su posebni proizvodi povezani na glavni. U trgovini se vidi jedan proizvod s izborom.
 - **Sinkronizacija** ne dira ručno promijenjen naziv, opis ni cijenu, osim ako to dozvoliš. CJ promjenu same cijene ne javlja odmah, pa je otkriva redovna provjera.

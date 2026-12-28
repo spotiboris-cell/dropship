@@ -121,7 +121,9 @@ class CjAdapter implements SupplierAdapter
             'startSellPrice' => $filter['cost_from'] ?? null,
             'endSellPrice' => $filter['cost_to'] ?? null,
             'startWarehouseInventory' => $filter['min_stock'] ?? null,
-            'orderBy' => ($filter['newest'] ?? false) ? 3 : null,
+            // CJ ne daje broj prodaja, nego u koliko je trgovina proizvod objavljen (1) i oznaku "trending" (productFlag 0).
+            'orderBy' => ['popular' => 1, 'trending' => 1, 'newest' => 3][$filter['sort'] ?? ''] ?? null,
+            'productFlag' => ($filter['sort'] ?? null) === 'trending' ? 0 : null,
             'features' => 'enable_category',
         ], fn ($value) => filled($value)) + ['page' => $page, 'size' => min(100, $size)], points: 50);
 
@@ -135,6 +137,7 @@ class CjAdapter implements SupplierAdapter
                 'cost' => $this->amount($row['nowPrice'] ?? null) ?? $this->amount($row['sellPrice'] ?? null),
                 'stock' => isset($row['warehouseInventoryNum']) ? (int) $row['warehouseInventoryNum'] : null,
                 'category' => $row['threeCategoryName'] ?? null,
+                'listed' => isset($row['listedNum']) ? (int) $row['listedNum'] : null,
             ])->unique('id')->values()->all();
 
         return ['items' => $items, 'total' => (int) ($data['totalRecords'] ?? 0), 'pages' => (int) ($data['totalPages'] ?? 0)];
