@@ -1,10 +1,10 @@
-# Pikini
+# Pikni
 
-Internetska trgovina pikini.com.hr za hrvatsko tržište, s cijenama u eurima. Napravljena je iz zajedničke osnove [webshop-osnova](https://github.com/spotiboris-cell/webshop-osnova), pa unaprjeđenja administracije idu prvo tamo, a ovamo se prenose prema [NOVI-PROJEKAT.md](NOVI-PROJEKAT.md).
+Internetska trgovina pikni.com.hr za hrvatsko tržište, s cijenama u eurima. Napravljena je iz zajedničke osnove [webshop-osnova](https://github.com/spotiboris-cell/webshop-osnova), pa unaprjeđenja administracije idu prvo tamo, a ovamo se prenose prema [NOVI-PROJEKAT.md](NOVI-PROJEKAT.md).
 
 ## Izgled
 
-- Natpis je `<x-logo>`, a znak (slovo v s krugom) `<x-mark>`. Slova preuzimaju boju teksta, a krug je uvijek breskva.
+- Natpis je `<x-logo>`, a znak (ptić od slova p) `<x-mark>`. Slova preuzimaju boju teksta, a kljun je uvijek breskva.
 - Boje su na vrhu fajla `resources/css/app.css`, a boja administracije u `config/shop.php`.
 - Na breskvi stoji samo taman tekst. Font je Host Grotesk, a kupcu se obraćamo s ti.
 
