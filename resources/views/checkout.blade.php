@@ -2,16 +2,16 @@
     <div class="wrap pb-20 pt-28 md:pb-28 md:pt-34">
         <h1 class="display mb-8 md:mb-12">Gdje šaljemo?</h1>
         @if ($cart['count'] === 0)
-            <p class="mb-6 text-xl">Korpa je prazna.</p><a href="{{ route('categories') }}" class="btn bg-ink">Pogledaj kategorije</a>
+            <p class="mb-6 text-xl">Košarica je prazna.</p><a href="{{ route('categories') }}" class="btn bg-ink">Pogledaj kategorije</a>
         @else
             <form method="post" action="{{ route('checkout.store') }}" novalidate data-loading="Šaljemo tvoju narudžbu" x-data="{ sending: false }" @submit="sending = true" @cart-changed.window="location.reload()" @pageshow.window="sending = false" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-14">
                 @csrf
                 <input type="hidden" name="token" value="{{ old('token', $token) }}">
                 <div class="grid grid-cols-6 gap-x-3.5 gap-y-5 rounded-4xl bg-tile p-5 md:p-11">
                     <x-field name="name" label="Ime i prezime" autocomplete="name" required />
-                    <x-field name="phone" label="Telefon" type="tel" autocomplete="tel" placeholder="npr. 065 123 456" required />
+                    <x-field name="phone" label="Telefon" type="tel" autocomplete="tel" placeholder="npr. 091 234 5678" required />
                     <x-field name="address" label="Ulica i broj" autocomplete="street-address" required />
-                    <x-field name="postal_code" label="Poštanski broj" class="col-span-3" autocomplete="postal-code" inputmode="numeric" placeholder="78000" required />
+                    <x-field name="postal_code" label="Poštanski broj" class="col-span-3" autocomplete="postal-code" inputmode="numeric" placeholder="10000" required />
                     <x-field name="city" label="Mjesto" class="col-span-3" autocomplete="address-level2" required />
                     <x-field name="email" label="E-mail, ako želiš potvrdu" type="email" autocomplete="email" />
                     <x-field name="note" label="Napomena za kurira" />
@@ -25,7 +25,7 @@
                     @error('cart')<p role="alert" class="font-semibold text-danger">{{ $message }}</p>@enderror
                     @if ($errors->any() && ! $errors->has('cart'))<p role="alert" class="font-semibold text-danger">Popuni označena polja.</p>@endif
                     <button :disabled="sending" class="btn min-h-15.5 bg-action text-lg disabled:opacity-60">Potvrdi narudžbu</button>
-                    <p class="text-base">Narudžbom se obavezuješ da kuriru platiš {{ $cart['total'] }}. Plaćanje je samo pouzećem.@if ($terms) Potvrdom prihvataš <a href="{{ route('page', 'uslovi-kupovine') }}" class="underline">uslove kupovine</a>.@endif</p>
+                    <p class="text-base">Narudžbom se obvezuješ da kuriru platiš {{ $cart['total'] }}. Plaćanje je samo pouzećem.@if ($terms) Potvrdom prihvaćaš <a href="{{ route('page', 'uvjeti-kupnje') }}" class="underline">uvjete kupnje</a>.@endif</p>
                 </div>
             </form>
         @endif

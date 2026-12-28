@@ -5,7 +5,7 @@ namespace App\Support;
 /**
  * Država i približan grad iz IP adrese, iz fajlova na našem serveru (database/lokacije, izvor DB-IP).
  * Zapisi su poredani po početku opsega: ipv4.bin ima 4 bajta početka i 2 bajta oznake, a ipv6.bin 8 i 2.
- * Oznaka je redni broj u nazivi.json. Grad postoji samo za Bosnu i Hercegovinu.
+ * Oznaka je redni broj u nazivi.json. Grad postoji samo za Hrvatsku.
  */
 class Place
 {

@@ -29,7 +29,7 @@ class ProductExport
         'sale_price' => ['Akcijska cijena (KM)', 19],
         'stock' => ['Zaliha', 9],
         'stock_before' => ['Zaliha pri izvozu (ne mijenjaj)', 28],
-        'warranty_months' => ['Garancija (mjeseci)', 18],
+        'warranty_months' => ['Jamstvo (mjeseci)', 18],
         'status' => ['Status', 10],
         'description' => ['Opis', 60],
         'codes' => ['Oznake i modeli', 40],

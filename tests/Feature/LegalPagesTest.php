@@ -32,17 +32,17 @@ class LegalPagesTest extends TestCase
         }
 
         Setting::find('email')->update(['value' => 'info@primjer.test']);
-        $this->get('/info/uslovi-kupovine')->assertSee('info@primjer.test')->assertSee('12 KM')->assertDontSee('JIB');
+        $this->get('/info/uvjeti-kupnje')->assertSee('info@primjer.test')->assertSee('6 €')->assertDontSee('OIB');
     }
 
     public function test_pages_follow_the_settings_and_escape_them(): void
     {
         $this->seed(DatabaseSeeder::class);
-        Setting::find('jib')->update(['value' => '4400000000000']);
+        Setting::find('oib')->update(['value' => '12345678901']);
         Setting::find('delivery_fee')->update(['value' => '9.50']);
         Setting::find('company')->update(['value' => 'A & B <script>x</script>']);
 
-        $this->get('/info/uslovi-kupovine')->assertSee('JIB: 4400000000000')->assertSee('9,50 KM')->assertSee('A &amp; B &lt;script&gt;', false);
+        $this->get('/info/uvjeti-kupnje')->assertSee('OIB: 12345678901')->assertSee('9,50 €')->assertSee('A &amp; B &lt;script&gt;', false);
     }
 
     public function test_only_admin_can_finish_an_update(): void
@@ -74,11 +74,11 @@ class LegalPagesTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
         Setting::find('email')->update(['value' => 'info@primjer.test']);
-        $order = app(OrderService::class)->place(['name' => 'Test Kupac', 'phone' => '065123456', 'email' => 'kupac@primjer.test', 'address' => 'Ulica 1', 'postal_code' => '78000', 'city' => 'Banja Luka', 'note' => null], [$this->product()->id => 1], (string) Str::uuid());
+        $order = app(OrderService::class)->place(['name' => 'Test Kupac', 'phone' => '0912345678', 'email' => 'kupac@primjer.test', 'address' => 'Ulica 1', 'postal_code' => '10000', 'city' => 'Zagreb', 'note' => null], [$this->product()->id => 1], (string) Str::uuid());
 
         $mail = new OrderReceived($order);
         $mail->assertHasReplyTo('info@primjer.test');
-        $mail->assertSeeInHtml('Pravo na odustanak');
+        $mail->assertSeeInHtml('Pravo na jednostrani raskid');
         $mail->assertSeeInHtml('Sporovi i pravo koje se primjenjuje');
         $mail->assertSeeInHtml(url('/info/privatnost'));
     }

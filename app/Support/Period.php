@@ -17,10 +17,10 @@ readonly class Period
         'mjesec' => 'Ovaj mjesec',
         'prosli' => 'Prošli mjesec',
         'godina' => 'Ova godina',
-        'datumi' => 'Izaberi datume',
+        'datumi' => 'Odaberi datume',
     ];
 
-    private const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'avg', 'sep', 'okt', 'nov', 'dec'];
+    private const MONTHS = ['sij', 'velj', 'ožu', 'tra', 'svi', 'lip', 'srp', 'kol', 'ruj', 'lis', 'stu', 'pro'];
 
     public function __construct(public CarbonImmutable $from, public CarbonImmutable $to) {}
 
@@ -96,7 +96,7 @@ readonly class Period
     {
         $unit = match (true) {
             $this->days() <= 45 => 'dan',
-            $this->days() <= 185 => 'sedmica',
+            $this->days() <= 185 => 'tjedan',
             default => 'mjesec',
         };
         $groups = [];
@@ -104,7 +104,7 @@ readonly class Period
         for ($i = 0, $day = $this->from; $day <= $this->to; $i++, $day = $day->addDay()) {
             $key = match ($unit) {
                 'dan' => $day->format('d. m.'),
-                'sedmica' => 'od '.$this->from->addDays(intdiv($i, 7) * 7)->format('d. m.'),
+                'tjedan' => 'od '.$this->from->addDays(intdiv($i, 7) * 7)->format('d. m.'),
                 'mjesec' => self::MONTHS[$day->month - 1].' '.$day->year,
             };
             $groups[$key] = ($groups[$key] ?? 0) + (float) ($daily[$day->toDateString()] ?? 0);

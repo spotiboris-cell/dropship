@@ -100,11 +100,11 @@ class OrderResource extends Resource
                     TextEntry::make('total')->label('Iznos')->formatStateUsing(fn ($state) => Text::km($state)),
                 ]),
             ]),
-            Section::make('Historija')->columnSpanFull()->collapsed()->schema([
+            Section::make('Povijest')->columnSpanFull()->collapsed()->schema([
                 RepeatableEntry::make('history')->hiddenLabel()->columns(3)->schema([
                     TextEntry::make('to')->label('Status')->badge(),
                     TextEntry::make('created_at')->label('Kada')->dateTime('d. m. Y. H:i'),
-                    TextEntry::make('user.name')->label('Ko')->placeholder('Kupac'),
+                    TextEntry::make('user.name')->label('Tko')->placeholder('Kupac'),
                 ]),
             ]),
         ]);

@@ -26,7 +26,7 @@ class UserResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Korisnici';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Podešavanja';
+    protected static string|UnitEnum|null $navigationGroup = 'Postavke';
 
     protected static ?int $navigationSort = 3;
 

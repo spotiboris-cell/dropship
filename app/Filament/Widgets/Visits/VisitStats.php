@@ -25,10 +25,10 @@ class VisitStats extends StatsOverviewWidget
         $rate = $now['visitors'] > 0 ? $now['ordered'] / $now['visitors'] * 100 : 0;
 
         return [
-            $this->compare(Stat::make('Posjetioci', number_format($now['visitors'], 0, ',', '.'))->icon('lucide-users'), $now['visitors'], $before['visitors']),
+            $this->compare(Stat::make('Posjetitelji', number_format($now['visitors'], 0, ',', '.'))->icon('lucide-users'), $now['visitors'], $before['visitors']),
             $this->compare(Stat::make('Otvorene stranice', number_format($now['views'], 0, ',', '.'))->icon('lucide-eye'), $now['views'], $before['views']),
-            Stat::make('Stranica po posjetiocu', number_format($now['depth'], 1, ',', '.'))->icon('lucide-layers'),
-            Stat::make('Naručilo', number_format($rate, 1, ',', '.').' %')->icon('lucide-shopping-cart')->description("{$now['ordered']} od {$now['visitors']} posjetilaca"),
+            Stat::make('Stranica po posjetitelju', number_format($now['depth'], 1, ',', '.'))->icon('lucide-layers'),
+            Stat::make('Naručilo', number_format($rate, 1, ',', '.').' %')->icon('lucide-shopping-cart')->description("{$now['ordered']} od {$now['visitors']} posjetitelja"),
         ];
     }
 

@@ -52,7 +52,7 @@ class ProductSheetTest extends TestCase
 
     public function test_edited_file_changes_only_what_was_edited(): void
     {
-        $import = $this->import(fn (array $rows) => [[...$rows[0], 'price' => '1.049,50 KM', 'sale_price' => 45, 'stock' => 9, 'category' => 'baterije', 'codes' => 'HS04, HS05', 'status' => 'skriven', 'description' => '']]);
+        $import = $this->import(fn (array $rows) => [[...$rows[0], 'price' => '1.049,50 €', 'sale_price' => 45, 'stock' => 9, 'category' => 'baterije', 'codes' => 'HS04, HS05', 'status' => 'skriven', 'description' => '']]);
         $this->assertSame([], $import->errors);
         $this->assertSame(['created' => 0, 'updated' => 1], $import->save());
 
@@ -61,7 +61,7 @@ class ProductSheetTest extends TestCase
         $this->assertSame(['Baterije'], $product->categories->pluck('name')->all());
         $this->assertEquals(['HS04' => 1, 'HS05' => 0], $product->codes->pluck('is_confirmed', 'code')->map(fn ($v) => (int) $v)->all());
         $this->assertSame(1, $product->stockMovements()->count());
-        $this->assertSame(2, Product::count(), 'Artikal kojeg nema u fajlu ostaje.');
+        $this->assertSame(2, Product::count(), 'Artikl kojeg nema u datoteci ostaje.');
     }
 
     public function test_sales_made_after_the_export_are_kept(): void
@@ -96,7 +96,7 @@ class ProductSheetTest extends TestCase
 
     public function test_missing_columns_are_left_alone(): void
     {
-        $path = $this->file(['Šifra', 'Cijena (KM)'], [['art-00001', 77]]);
+        $path = $this->file(['Šifra', 'Cijena (€)'], [['art-00001', 77]]);
         ProductImport::read($path)->save();
 
         $this->assertSame(['77.00', 'HP'], [$this->product->fresh()->price, $this->product->fresh()->brand->name]);
@@ -139,12 +139,12 @@ class ProductSheetTest extends TestCase
     public function test_admin_checks_and_saves_with_a_backup(): void
     {
         $this->actingAs($this->user('admin'));
-        $path = $this->file(['Šifra', 'Cijena (KM)'], [['ART-00001', 77]]);
+        $path = $this->file(['Šifra', 'Cijena (€)'], [['ART-00001', 77]]);
 
         $page = Livewire::test(ImportProducts::class)
             ->set('file', UploadedFile::fake()->createWithContent('artikli.xlsx', file_get_contents($path)))
             ->call('check')->assertHasNoErrors()->assertSee('Mijenja se: 1')->assertSee('77,00');
-        $this->assertSame('50.00', $this->product->fresh()->price, 'Pregled ništa ne snima.');
+        $this->assertSame('50.00', $this->product->fresh()->price, 'Pregled ništa ne sprema.');
 
         $page->call('save')->assertNotified('Uvoz je završen')->assertActionVisible('backup');
         $this->assertSame('77.00', $this->product->fresh()->price);

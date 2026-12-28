@@ -10,7 +10,7 @@ async function request(method, url, body) {
     });
 
     if (!response.ok) {
-        throw new Error(response.status === 419 ? 'Stranica je predugo otvorena. Osvježi je i pokušaj ponovo.' : 'Nije uspjelo. Pokušaj ponovo.');
+        throw new Error(response.status === 419 ? 'Stranica je predugo otvorena. Osvježi je i pokušaj ponovno.' : 'Nije uspjelo. Pokušaj ponovno.');
     }
 
     return response.json();
@@ -66,14 +66,14 @@ Alpine.store('cart', {
     },
     async run(method, body) {
         try {
-            this.data = await request(method, '/korpa', body);
+            this.data = await request(method, '/kosarica', body);
             this.error = '';
         } catch (error) {
             this.error = error.message;
         }
     },
     async add(id, quantity = 1) {
-        loading.show('Dodajem u korpu');
+        loading.show('Dodajem u košaricu');
         await this.run('POST', { id, quantity });
         loading.hide();
         this.open = true;

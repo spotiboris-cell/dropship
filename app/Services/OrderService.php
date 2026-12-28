@@ -130,7 +130,7 @@ class OrderService
                 ]);
             }
 
-            $this->moveStock($product, $direction * $item->quantity, $direction > 0 ? 'vraćeno na zalihu' : 'narudžba ponovo aktivna', $order, $userId);
+            $this->moveStock($product, $direction * $item->quantity, $direction > 0 ? 'vraćeno na zalihu' : 'narudžba ponovno aktivna', $order, $userId);
             $product->increment('sold_count', max(-$product->sold_count, -$direction * $item->quantity));
         }
     }
@@ -152,14 +152,14 @@ class OrderService
     private function assertAvailable($products, array $quantities): void
     {
         if ($quantities === []) {
-            throw ValidationException::withMessages(['cart' => 'Korpa je prazna.']);
+            throw ValidationException::withMessages(['cart' => 'Košarica je prazna.']);
         }
 
         foreach ($quantities as $id => $quantity) {
             $product = $products[$id] ?? null;
 
             if (! $product || ! $product->isAvailable()) {
-                throw ValidationException::withMessages(['cart' => ($product?->name ?? 'Jedan proizvod').' više nije dostupan. Ukloni ga iz korpe.']);
+                throw ValidationException::withMessages(['cart' => ($product?->name ?? 'Jedan proizvod').' više nije dostupan. Ukloni ga iz košarice.']);
             }
 
             if ($product->stock < $quantity) {

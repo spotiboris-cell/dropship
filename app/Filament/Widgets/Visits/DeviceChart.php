@@ -18,6 +18,6 @@ class DeviceChart extends PeriodChart
 
     protected function getData(): array
     {
-        return $this->bars('Posjetioci', (new VisitReport($this->period()))->devices());
+        return $this->bars('Posjetitelji', (new VisitReport($this->period()))->devices());
     }
 }

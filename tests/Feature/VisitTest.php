@@ -46,16 +46,16 @@ class VisitTest extends TestCase
         $report = new VisitReport(Period::fromFilters(['period' => 'danas']));
         $this->assertSame(['visitors' => 2, 'views' => 6, 'depth' => 3.0, 'ordered' => 1], $report->totals());
         $this->assertEquals(['Google' => 1, 'Direktno' => 1], $report->sources()->all());
-        $this->assertEquals(['Računar' => 1, 'Telefon' => 1], $report->devices()->all());
+        $this->assertEquals(['Računalo' => 1, 'Telefon' => 1], $report->devices()->all());
         $this->assertSame([2, 1, 1, 1], $report->steps()->values()->all());
         $this->assertSame([$product->id, 2, 1], [$report->products()[0]->id, (int) $report->products()[0]->views, (int) $report->products()[0]->people]);
         $this->assertSame([2.0], array_values($report->daily()));
         $this->assertStringNotContainsString('10.0.0', Visit::all()->toJson());
     }
 
-    #[TestWith(['5.133.0.5', 'Bosna i Hercegovina', 'Banja Luka'])]
-    #[TestWith(['2.56.175.5', 'Hrvatska', null])]
-    #[TestWith(['2001:470:2c9::1', 'Hrvatska', null])]
+    #[TestWith(['5.133.0.5', 'Bosna i Hercegovina', null])]
+    #[TestWith(['2.56.175.5', 'Hrvatska', 'Zagreb'])]
+    #[TestWith(['2001:470:2c9::1', 'Hrvatska', 'Zagreb'])]
     #[TestWith(['127.0.0.1', 'Nepoznato', null])]
     #[TestWith(['fe80::1', 'Nepoznato', null])]
     #[TestWith(['nije adresa', 'Nepoznato', null])]
@@ -72,7 +72,7 @@ class VisitTest extends TestCase
         $report = new VisitReport(Period::fromFilters(['period' => 'danas']));
 
         $this->assertEquals(['Bosna i Hercegovina' => 1, 'Hrvatska' => 1], $report->countries()->all());
-        $this->assertSame(['Banja Luka' => 1], $report->cities()->all());
+        $this->assertSame(['Zagreb' => 1], $report->cities()->all());
         $this->assertSame(1, Visit::whereNull('country')->count());
     }
 
@@ -91,7 +91,7 @@ class VisitTest extends TestCase
     #[TestWith(['/?utm_source=letak', '', 'letak'])]
     #[TestWith(['/', 'https://olx.ba/artikal/1', 'OLX'])]
     #[TestWith(['/', 'https://www.nekiportal.ba/vijest', 'nekiportal.ba'])]
-    #[TestWith(['/', 'http://localhost/korpa', 'Direktno'])]
+    #[TestWith(['/', 'http://localhost/kosarica', 'Direktno'])]
     #[TestWith(['/?utm_source[]=x', 'nije adresa', 'Direktno'])]
     public function test_source(string $address, string $referrer, string $source): void
     {
@@ -117,7 +117,7 @@ class VisitTest extends TestCase
 
     public function test_shop_works_before_the_database_is_updated(): void
     {
-        RefreshDatabaseState::$migrated = false; // Brisanje tabele prekida transakciju, pa se baza poslije pravi ponovo.
+        RefreshDatabaseState::$migrated = false; // Brisanje tablice prekida transakciju, pa se baza poslije pravi ponovno.
         Schema::drop('visits');
         $this->visit('/');
         $this->actingAs($this->user('admin'));
@@ -133,7 +133,7 @@ class VisitTest extends TestCase
         $this->actingAs($this->user('admin'));
 
         $this->get('/admin/posjete')->assertOk();
-        Livewire::test(VisitStats::class, ['pageFilters' => ['period' => 'danas']])->assertSee('0 od 1 posjetilaca');
+        Livewire::test(VisitStats::class, ['pageFilters' => ['period' => 'danas']])->assertSee('0 od 1 posjetitelja');
         Livewire::test(ViewedProducts::class, ['pageFilters' => ['period' => 'danas']])->assertSee($product->name);
         $this->assertNotContains(VisitStats::class, (new Dashboard)->getWidgets());
         $this->assertNotEmpty((new Dashboard)->getWidgets());

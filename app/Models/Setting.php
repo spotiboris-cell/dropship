@@ -20,30 +20,35 @@ class Setting extends Model
 
     /** Ključ => naziv u administraciji i početna vrijednost. */
     private const DEFAULTS = [
-        'delivery_fee' => ['Cijena dostave (KM)', '12'],
-        'free_delivery_over' => ['Besplatna dostava preko (KM)', '150'],
+        'delivery_fee' => ['Cijena dostave (€)', '6'],
+        'free_delivery_over' => ['Besplatna dostava preko (€)', '75'],
         'delivery_time' => ['Rok dostave', '24 do 48 sati'],
-        'return_days' => ['Rok za povrat (dana)', '15'],
+        'return_days' => ['Rok za povrat (dana)', '14'],
         'phone' => ['Telefon', null],
         'hours' => ['Radno vrijeme', null],
-        'company' => ['Firma', null],
+        'company' => ['Tvrtka', null],
         'address' => ['Adresa', null],
-        'jib' => ['JIB', null],
-        'pdv' => ['PDV broj (ako je firma u sistemu PDV-a)', null],
-        'mb' => ['Matični broj', null],
+        'oib' => ['OIB', null],
+        'pdv' => ['PDV ID broj (ako je tvrtka u sustavu PDV-a)', null],
+        'registar' => ['Upis u registar (sud, MBS, temeljni kapital, uprava)', null],
         'email' => ['E-mail koji vide kupci', null],
         'order_email' => ['E-mail na koji stižu narudžbe', null],
         'olx_shop' => ['OLX trgovina (adresa)', null],
     ];
 
     /** Postavke koje smiju ostati prazne. */
-    public const OPTIONAL = ['jib', 'pdv', 'mb', 'olx_shop'];
+    public const OPTIONAL = ['pdv', 'registar', 'olx_shop'];
 
     /** Dodaje postavke kojih nema. Postojeće vrijednosti ne mijenja. */
     public static function addMissing(): void
     {
         foreach (self::DEFAULTS as $key => [$label, $value]) {
-            self::firstOrCreate(['key' => $key], ['label' => str_replace('KM', Text::currency(), $label), 'value' => $value]);
+            // OLX radi samo u BiH.
+            if ($key === 'olx_shop' && config('shop.country') !== 'BA') {
+                continue;
+            }
+
+            self::firstOrCreate(['key' => $key], ['label' => str_replace('€', Text::currency(), $label), 'value' => $value]);
         }
     }
 

@@ -25,7 +25,7 @@ class OrderAdminTest extends TestCase
     private function order(Product $product, int $quantity = 2, array $data = []): Order
     {
         return app(OrderService::class)->place($data + [
-            'name' => 'Test Kupac', 'phone' => '065 123 456', 'email' => null, 'address' => 'Ulica 1', 'postal_code' => '78000', 'city' => 'Banja Luka', 'note' => null,
+            'name' => 'Test Kupac', 'phone' => '091 234 5678', 'email' => null, 'address' => 'Ulica 1', 'postal_code' => '10000', 'city' => 'Zagreb', 'note' => null,
         ], [$product->id => $quantity], (string) Str::uuid());
     }
 
@@ -94,14 +94,14 @@ class OrderAdminTest extends TestCase
     {
         Setting::addMissing();
         Setting::find('company')->update(['value' => 'Primjer d.o.o.']);
-        $a = $this->order($this->product(), 2, ['name' => 'Ana <b>Anić</b>', 'note' => 'Zvati poslije 16']);
+        $a = $this->order($this->product(['price' => 30]), 2, ['name' => 'Ana <b>Anić</b>', 'note' => 'Zvati poslije 16']);
         $b = $this->order($this->product(['price' => 200]), 1);
         $url = "/admin/naljepnice?narudzbe=$a->id,$b->id,abc";
         $this->get($url)->assertRedirect('/admin/login');
 
         $this->actingAs($this->user('operater'));
-        $this->get($url)->assertOk()->assertSee('Ana <b>Anić</b>')->assertSee('112,00 KM')->assertSee('200,00 KM')
-            ->assertSee('Zvati poslije 16')->assertSee('065 123 456')->assertSee('Primjer d.o.o.')->assertSee('100mm 150mm');
+        $this->get($url)->assertOk()->assertSee('Ana <b>Anić</b>')->assertSee('66,00 €')->assertSee('200,00 €')
+            ->assertSee('Zvati poslije 16')->assertSee('091 234 5678')->assertSee('Primjer d.o.o.')->assertSee('100mm 150mm');
         $this->get("$url&format=a4")->assertOk()->assertSee('size: A4', false);
         $this->get('/admin/naljepnice?narudzbe=999')->assertNotFound();
     }

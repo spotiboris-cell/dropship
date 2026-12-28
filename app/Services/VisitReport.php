@@ -51,7 +51,7 @@ class VisitReport
         return $this->visitors()->selectRaw('COALESCE(country, ?) AS place, COUNT(*) AS total', [Place::UNKNOWN])->groupBy('place')->orderByDesc('total')->limit($limit)->toBase()->pluck('total', 'place')->map(fn ($v) => (int) $v);
     }
 
-    /** @return Collection<string, int> samo gradovi u Bosni i Hercegovini */
+    /** @return Collection<string, int> samo gradovi u Hrvatskoj */
     public function cities(int $limit = 8): Collection
     {
         return $this->visitors()->whereNotNull('city')->selectRaw('city, COUNT(*) AS total')->groupBy('city')->orderByDesc('total')->limit($limit)->toBase()->pluck('total', 'city')->map(fn ($v) => (int) $v);
@@ -62,7 +62,7 @@ class VisitReport
     {
         return collect([
             'Došli na stranicu' => $this->visitors()->count(),
-            'Pogledali artikal' => $this->reached('product'),
+            'Pogledali artikl' => $this->reached('product'),
             'Otvorili narudžbu' => $this->reached('checkout'),
             'Naručili' => $this->reached('checkout.done'),
         ]);

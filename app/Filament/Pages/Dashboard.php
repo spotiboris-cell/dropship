@@ -29,7 +29,7 @@ class Dashboard extends BaseDashboard
         $greeting = match (true) {
             $hour >= 4 && $hour < 11 => 'Dobro jutro',
             $hour >= 11 && $hour < 18 => 'Dobar dan',
-            default => 'Dobro veče',
+            default => 'Dobra večer',
         };
 
         return $greeting.', '.strtok(filament()->getUserName(auth()->user()), ' ');
@@ -54,7 +54,7 @@ class Dashboard extends BaseDashboard
 
         return $schema->components([
             Grid::make(['default' => 2, 'sm' => 3, 'xl' => 5])->columnSpanFull()->schema([
-                Select::make('period')->label('Period')->options(Period::OPTIONS)->default('30')->selectablePlaceholder(false)
+                Select::make('period')->label('Razdoblje')->options(Period::OPTIONS)->default('30')->selectablePlaceholder(false)
                     ->columnSpan(['default' => 2, 'sm' => 1]),
                 DatePicker::make('od')->label('Od')->maxDate(today())->visible($custom),
                 DatePicker::make('do')->label('Do')->maxDate(today())->visible($custom),

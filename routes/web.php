@@ -22,9 +22,9 @@ Route::middleware('throttle:120,1,pretraga')->group(function () {
     Route::get('/pretraga/prijedlozi', [SearchController::class, 'suggest'])->name('search.suggest');
 });
 
-Route::get('/korpa', [CartController::class, 'show'])->name('cart');
-Route::post('/korpa', [CartController::class, 'add'])->name('cart.add');
-Route::patch('/korpa', [CartController::class, 'update'])->name('cart.update');
+Route::get('/kosarica', [CartController::class, 'show'])->name('cart');
+Route::post('/kosarica', [CartController::class, 'add'])->name('cart.add');
+Route::patch('/kosarica', [CartController::class, 'update'])->name('cart.update');
 
 Route::get('/narudzba', [CheckoutController::class, 'show'])->name('checkout');
 Route::post('/narudzba', [CheckoutController::class, 'store'])->middleware('throttle:20,1,narudzba')->name('checkout.store');

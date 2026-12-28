@@ -19,7 +19,7 @@ class TopProducts extends Widget
     {
         return [
             'heading' => 'Najprodavaniji proizvodi',
-            'empty' => 'U ovom periodu nema prodaje.',
+            'empty' => 'U ovom razdoblju nema prodaje.',
             'rows' => $this->report()->products()->map(fn ($p) => [
                 'name' => $p->name,
                 'url' => $p->product_id ? ProductResource::getUrl('edit', ['record' => $p->product_id]) : null,

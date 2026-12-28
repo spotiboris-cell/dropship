@@ -24,6 +24,6 @@ class OrderReceived extends Mailable
 
     public function content(): Content
     {
-        return new Content(markdown: 'mail.potvrda', with: ['pages' => Page::where('is_published', true)->where('slug', 'uslovi-kupovine')->get()]);
+        return new Content(markdown: 'mail.potvrda', with: ['pages' => Page::where('is_published', true)->where('slug', 'uvjeti-kupnje')->get()]);
     }
 }

@@ -18,6 +18,6 @@ class SourceChart extends PeriodChart
 
     protected function getData(): array
     {
-        return $this->bars('Posjetioci', (new VisitReport($this->period()))->sources());
+        return $this->bars('Posjetitelji', (new VisitReport($this->period()))->sources());
     }
 }

@@ -25,7 +25,7 @@ class CheckOlx extends Command
         }
 
         if (Shop::olxAddress() === null) {
-            $this->info('OLX trgovina nije upisana u Postavke trgovine, pa nema šta provjeriti.');
+            $this->info('OLX trgovina nije upisana u Postavke trgovine, pa nema što provjeriti.');
 
             return self::SUCCESS;
         }

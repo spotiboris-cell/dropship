@@ -235,7 +235,7 @@ class OlxSync
         $ad->fill(['olx_category' => $data['category'], 'olx_brand' => $data['brand']]);
 
         if ($same = $this->sameProduct($data['name'])) {
-            $ad->update(['product_id' => $same->id, 'status' => OlxAdStatus::Linked, 'note' => "Isti naziv već ima $same->sku, pa nije dodan ponovo."]);
+            $ad->update(['product_id' => $same->id, 'status' => OlxAdStatus::Linked, 'note' => "Isti naziv već ima $same->sku, pa nije dodan ponovno."]);
 
             return 'linked';
         }
@@ -260,7 +260,7 @@ class OlxSync
                 $categoryProposal?->status === OlxProposal::WAITING => $categoryProposal->note(),
                 default => 'Provjeriti kategoriju.',
             },
-            preg_match('/garancij/iu', $name) ? 'Provjeriti garanciju u nazivu.' : null,
+            preg_match('/garancij/iu', $name) ? 'Provjeriti jamstvo u nazivu.' : null,
             $data['is_new'] ? null : 'Na OLX-u nije označen kao nov.',
         ]));
 
@@ -436,7 +436,7 @@ class OlxSync
     {
         return implode("\n", array_filter([
             $text,
-            ($months = config('shop.default_warranty_months')) ? "Garancija $months mjeseci." : null,
+            ($months = config('shop.default_warranty_months')) ? "Jamstvo $months mjeseci." : null,
             collect(config('olx.advice'))->first(fn (string $advice, string $words) => preg_match("~$words~iu", $name)),
         ]));
     }
@@ -473,7 +473,7 @@ class OlxSync
             try {
                 [$content, $extension] = $this->shrink($this->reader->image($url));
                 $path = 'proizvodi/'.$sku.'-'.Str::lower(Str::random(6)).".$extension";
-                Storage::disk('public')->put($path, $content) ? $paths[] = $path : throw new RuntimeException('Fotografija se ne može sačuvati.');
+                Storage::disk('public')->put($path, $content) ? $paths[] = $path : throw new RuntimeException('Fotografija se ne može spremiti.');
             } catch (Throwable $e) {
                 report($e);
             }
@@ -488,7 +488,7 @@ class OlxSync
         $info = @getimagesizefromstring($content);
         $extension = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$info[2] ?? 0] ?? null;
         if ($extension === null || $info[0] * $info[1] > 40_000_000) {
-            throw new RuntimeException('Fajl nije ispravna fotografija.');
+            throw new RuntimeException('Datoteka nije ispravna fotografija.');
         }
 
         if (! function_exists('imagewebp') || ! $image = @imagecreatefromstring($content)) {

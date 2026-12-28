@@ -1,6 +1,6 @@
 @props(['title' => null, 'description' => null, 'image' => null, 'noindex' => false])
 <!doctype html>
-<html lang="bs">
+<html lang="hr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

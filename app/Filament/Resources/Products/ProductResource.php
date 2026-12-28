@@ -73,7 +73,7 @@ class ProductResource extends Resource
                     ->helperText('Ostavi prazno ako nije na akciji.'),
                 TextInput::make('stock')->label('Zaliha')->integer()->minValue(0)->maxValue(100000)->default(config('shop.default_stock'))->required()
                     ->hiddenOn('edit'),
-                TextInput::make('warranty_months')->label('Garancija (mjeseci)')->integer()->minValue(0)->maxValue(120)->default(config('shop.default_warranty_months'))->required(),
+                TextInput::make('warranty_months')->label('Jamstvo (mjeseci)')->integer()->minValue(0)->maxValue(120)->default(config('shop.default_warranty_months'))->required(),
                 Select::make('status')->label('Status')->options(ProductStatus::class)->default(ProductStatus::Active)->required(),
                 Select::make('labels')->label('Oznake u trgovini')->relationship('labels', 'name')->multiple()->preload(),
             ]),
@@ -110,7 +110,7 @@ class ProductResource extends Resource
                 TextEntry::make('sale_price')->label('Akcijska cijena')->placeholder('Nema')->formatStateUsing($km),
                 TextEntry::make('stock')->label('Zaliha')->suffix(' kom.')->color(fn ($state) => $state > 0 ? null : 'danger'),
                 TextEntry::make('sold_count')->label('Prodano')->suffix(' kom.'),
-                TextEntry::make('warranty_months')->label('Garancija')->suffix(' mj.'),
+                TextEntry::make('warranty_months')->label('Jamstvo')->suffix(' mj.'),
             ]),
             Section::make('Podaci')->columns(['default' => 1, 'sm' => 2])->columnSpanFull()->schema([
                 TextEntry::make('sku')->label('Šifra')->copyable()->copyMessage('Šifra je kopirana'),
