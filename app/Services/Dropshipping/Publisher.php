@@ -11,6 +11,7 @@ use App\Models\Dropshipping\SupplierProductVariant;
 use App\Models\Dropshipping\SupplierSyncLog;
 use App\Models\Label;
 use App\Models\Product;
+use App\Support\ProductSafety;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
@@ -38,6 +39,7 @@ class Publisher
             blank($product->name) ? 'Nema naziv na hrvatskom.' : null,
             $product->shopCategoryId() === null ? 'Nema kategoriju u webshopu.' : null,
             $product->stock < 1 ? 'Nema ga na zalihi.' : null,
+            ($missing = ProductSafety::missing($product)) !== [] ? 'Nedostaju podaci o sigurnosti: '.implode(', ', $missing).'.' : null,
             $product->price_min === null ? 'Nema prodajnu cijenu.' : null,
             $product->problem,
         ]));
@@ -128,6 +130,10 @@ class Publisher
         }
 
         $content = ['name' => $this->name($product, $variant), 'description' => $product->description, 'seo_title' => $this->isSingle($product) ? $product->seo_title : null, 'seo_description' => $product->seo_description];
+        // Prije nadogradnje baze ovih stupaca nema.
+        if (array_key_exists('manufacturer', $item->getAttributes())) {
+            $content += $product->only(array_keys(ProductSafety::FIELDS));
+        }
         foreach ($content as $field => $value) {
             if (! $this->isManual($written, $field, $item->$field) || Settings::get('overwrite_manual_content')) {
                 $item->$field = $written[$field] = $value;

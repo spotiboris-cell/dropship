@@ -24,13 +24,14 @@ class Catalog
     /**
      * Uvozi proizvod ili osvježava postojeći. Dva istovremena uvoza istog proizvoda ne prave duplikat.
      *
-     * @return array{product: SupplierProduct, is_new: bool}
+     * @param  bool  $euOnly  Nov proizvod bez zalihe u EU se ne upisuje, a "product" je tada null.
+     * @return array{product: ?SupplierProduct, is_new: bool}
      */
-    public function import(Supplier $supplier, SupplierAdapter $api, string $idOrSku, ?int $importId = null): array
+    public function import(Supplier $supplier, SupplierAdapter $api, string $idOrSku, ?int $importId = null, bool $euOnly = false): array
     {
         $data = $api->product($idOrSku);
 
-        return Cache::lock("dropshipping-proizvod-$supplier->id-{$data['id']}", 120)->block(60, function () use ($supplier, $api, $data, $importId) {
+        return Cache::lock("dropshipping-proizvod-$supplier->id-{$data['id']}", 120)->block(60, function () use ($supplier, $api, $data, $importId, $euOnly) {
             // Dobavljač ponekad istom proizvodu dodijeli novi ID, a šifra ostane ista.
             $product = $supplier->products()->where('supplier_product_id', $data['id'])->first() ?? $supplier->products()->where('sku', $data['sku'])->first();
 
@@ -42,6 +43,10 @@ class Catalog
 
             if ($data['name'] === '' || $data['variants'] === []) {
                 throw new SupplierException("Proizvod {$data['sku']} nema naziv ili varijante s cijenom.");
+            }
+
+            if ($euOnly && ! $this->isInEu($data['variants'])) {
+                return ['product' => null, 'is_new' => false];
             }
 
             $product = DB::transaction(function () use ($supplier, $data, $importId) {
@@ -277,6 +282,13 @@ class Catalog
             (bool) Settings::get('only_eu') => $eu ? (string) array_key_first($eu) : null,
             default => $totals ? (string) array_key_first($totals) : null,
         };
+    }
+
+    private function isInEu(array $variants): bool
+    {
+        $from = $this->shipFrom($variants);
+
+        return in_array($from, config('dropshipping.eu'), true) && collect($variants)->contains(fn (array $variant) => $this->stock($variant['inventory'], $from) > 0);
     }
 
     private function stock(array $inventory, ?string $country): int

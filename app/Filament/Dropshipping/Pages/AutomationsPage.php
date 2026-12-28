@@ -84,7 +84,7 @@ class AutomationsPage extends Page
                 TextInput::make('min_margin')->label('Najmanja marža')->numeric()->minValue(0)->maxValue(90)->required()->suffix('%'),
                 TextInput::make('max_delivery_days')->label('Najduža dostava')->integer()->minValue(0)->maxValue(90)->required()->suffix('dana')->helperText('0 znači bez ograničenja.'),
                 TextInput::make('min_rating')->label('Najmanja ocjena dobavljača')->numeric()->minValue(0)->maxValue(5)->helperText('CJ ocjenu ne šalje, pa za njega ne vrijedi.'),
-                Toggle::make('only_eu')->label('Samo EU skladišta')->inline(false),
+                Toggle::make('only_eu')->label('Samo EU skladišta')->inline(false)->helperText('Vrijedi za svaki uvoz i za prodaju.'),
             ]),
             Section::make('Što se uvozi automatski')->description('Kategorije biraš na ekranu Kategorije oznakom „Dozvoljena“ ili „Zabranjena“.')->icon('lucide-cloud-download')->schema([
                 TextInput::make('auto_import_filters.keyword')->label('Ključna riječ')->placeholder('Prazno uvozi iz svih dozvoljenih kategorija')->maxLength(200),
