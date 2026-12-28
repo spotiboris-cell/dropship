@@ -1,0 +1,2 @@
+{{-- U <div> bez praznih redova, da se tekst kupca ne čita kao markdown. --}}
+<div>Ime i prezime: {{ Str::squish($withdrawal->name) }}<br>Narudžba: {{ Str::squish($withdrawal->order_number) }}<br>Proizvodi: {{ Str::squish($withdrawal->items ?? '') ?: 'svi iz narudžbe' }}<br>IBAN za povrat: {{ $withdrawal->iban ?: 'nije upisan' }}<br>E-mail: {{ $withdrawal->email }}<br>Izjava podnesena: {{ $withdrawal->created_at->format('d. m. Y. H:i:s') }}</div>

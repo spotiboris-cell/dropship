@@ -12,6 +12,7 @@
                 @foreach ($pages as $page)
                     <a class="foot" href="{{ route('page', $page->slug) }}">{{ $page->title }}</a>
                 @endforeach
+                <a class="foot font-semibold" href="{{ route('withdrawal') }}">Raskid ugovora</a>
             </div>
         </div>
         <div class="flex flex-wrap justify-between gap-x-6 gap-y-1 text-[15px] text-soft"><span>{{ \App\Models\Setting::get('company') }}</span><span>{{ \App\Models\Setting::get('address') }}</span></div>

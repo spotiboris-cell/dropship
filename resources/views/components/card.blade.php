@@ -17,7 +17,8 @@
     <a href="{{ $product->url() }}" class="flex flex-col gap-1 px-1">
         <span class="line-clamp-3 font-medium leading-tight [overflow-wrap:anywhere] md:text-lg md:leading-tight">{{ $product->name }}</span>
         <span class="flex flex-wrap items-baseline gap-x-2.5 text-xl font-bold tracking-tight md:text-[23px]">{{ \App\Support\Text::km($product->currentPrice()) }}
-            @if ($product->isOnSale())<s class="text-base font-normal tracking-normal text-muted">{{ \App\Support\Text::km($product->price) }}</s>@endif
+            @if ($product->isDiscounted())<s class="text-base font-normal tracking-normal text-muted">{{ \App\Support\Text::km($product->price) }}</s>
+                <x-lowest-price :$product class="w-full text-sm leading-tight" />@endif
         </span>
     </a>
 </article>
