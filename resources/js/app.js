@@ -121,4 +121,33 @@ Alpine.data('codeCheck', (codes) => ({
 }));
 
 window.Alpine = Alpine;
+// Glavni banner. Listanje je običan pomak u stranu, pa prst radi i bez ovoga.
+Alpine.data('slider', () => ({
+    index: 0,
+    count: 0,
+    playing: false,
+    held: false,
+    timer: 0,
+    init() {
+        this.count = this.$refs.track.children.length;
+        this.playing = this.count > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.timer = setInterval(() => this.playing && !this.held && !document.hidden && this.go(this.index + 1), 6000);
+    },
+    destroy() {
+        clearInterval(this.timer);
+    },
+    go(index) {
+        const track = this.$refs.track;
+        track.scrollTo({ left: ((index + this.count) % this.count) * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    },
+    // Tko sam lista, više mu se slike ne mijenjaju same.
+    pick(index) {
+        this.playing = false;
+        this.go(index);
+    },
+    track() {
+        this.index = Math.round(this.$refs.track.scrollLeft / this.$refs.track.clientWidth);
+    },
+}));
+
 Alpine.start();

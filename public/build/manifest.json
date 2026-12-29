@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-CytpQ_E2.css",
+    "file": "assets/app-ClP-SC6c.css",
     "name": "app",
     "names": [
       "app.css"
@@ -21,7 +21,7 @@
     "src": "resources/fonts/host-grotesk-latin.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-CikpxRb-.js",
+    "file": "assets/app-9dRLSZWD.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true
