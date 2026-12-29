@@ -26,6 +26,30 @@ class ShopTest extends TestCase
         $this->get('/kategorije/laptop/ne-postoji')->assertNotFound();
     }
 
+    public function test_category_pictures_come_from_admin_or_from_the_shop_files(): void
+    {
+        $file = public_path('slike-kategorija/probna-kategorija.webp');
+        $made = ! is_dir(dirname($file)) && mkdir(dirname($file));
+        file_put_contents($file, 'x');
+
+        try {
+            $category = Category::create(['name' => 'Probna kategorija', 'slug' => 'probna-kategorija']);
+            foreach (['/', '/kategorije', '/kategorije/probna-kategorija'] as $url) {
+                $this->get($url)->assertOk()->assertSee('/slike-kategorija/probna-kategorija.webp', false);
+            }
+
+            $category->update(['image' => 'kategorije/moja.webp']);
+            $this->get('/')->assertSee('storage/kategorije/moja.webp', false)->assertDontSee('/slike-kategorija/probna-kategorija.webp', false);
+        } finally {
+            unlink($file);
+            $made && rmdir(dirname($file));
+        }
+
+        $category->update(['image' => null]);
+        $this->assertNull($category->imageUrl());
+        $this->get('/')->assertOk()->assertSee('Probna kategorija');
+    }
+
     public function test_loading_sign_is_hidden_until_something_loads(): void
     {
         $product = $this->product();

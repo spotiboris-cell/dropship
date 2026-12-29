@@ -1,7 +1,9 @@
 @php($brand = $brands->firstWhere('slug', $filters['marka']))
 <x-layout :title="trim(($category->seo_title ?: $category->name.($category->is($parent) ? '' : ' - '.$parent->name)).' '.$brand?->name)" :description="$category->seo_description" :noindex="$filters['od'] !== null || $filters['do'] !== null || $filters['red'] || $filters['dostupno']">
     <section class="rounded-b-[clamp(28px,4vw,56px)] bg-sky">
-        <div class="wrap flex flex-col gap-6.5 pb-8 pt-28 md:pb-12 md:pt-34">
+        @php($image = $category->imageUrl() ?? $parent->imageUrl())
+        <div @class(['wrap pb-8 pt-28 md:pb-12 md:pt-34', 'grid items-center gap-6.5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-14' => $image])>
+        <div class="flex min-w-0 flex-col gap-6.5">
             <nav aria-label="Putanja"><a href="{{ route('home') }}" class="underline">Početna</a> / @unless ($category->is($parent))<a href="{{ $parent->url() }}" class="underline">{{ $parent->name }}</a> / @endunless{{ $category->name }}</nav>
             <h1 class="display">{{ $category->is($parent) ? $parent->name : $parent->name.': '.Str::lcfirst($category->name) }}{{ $brand ? ' '.$brand->name : '' }}</h1>
             @if ($category->intro)<p class="max-w-prose">{{ $category->intro }}</p>@endif
@@ -11,6 +13,8 @@
                     @foreach ($parent->children as $child)<a href="{{ $child->url() }}" @class(['pill', 'bg-ink text-white' => $child->is($category), 'bg-white' => ! $child->is($category)])>{{ $child->name }}</a>@endforeach
                 </div>
             @endif
+        </div>
+        @if ($image)<img src="{{ $image }}" alt="" width="1200" height="900" fetchpriority="high" class="aspect-4/3 w-full rounded-4xl object-cover">@endif
         </div>
     </section>
     <section class="wrap flex flex-col gap-8 pb-20 pt-7 md:pb-28">

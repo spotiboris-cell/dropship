@@ -23,11 +23,9 @@
     @if ($categories->isNotEmpty())
     <section class="wrap section">
         <x-heading :href="route('categories')" link="Sve kategorije">Kategorije</x-heading>
-        <div class="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4.5">
+        <div class="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-4.5">
             @foreach ($categories as $category)
-                <a href="{{ $category->url() }}" class="flex min-h-40 flex-col justify-between gap-4 rounded-4xl bg-tile p-5 transition hover:bg-sky md:min-h-52 md:p-6">
-                    <span class="text-lg font-bold leading-tight tracking-tight md:text-2xl">{{ $category->name }}</span><span class="text-muted">Proizvoda: {{ $category->total }}</span>
-                </a>
+                <x-category-card :$category />
             @endforeach
         </div>
     </section>
