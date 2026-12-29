@@ -5,9 +5,13 @@
     </x-slot>
 
     <section class="wrap flex flex-col gap-8 pt-30 md:gap-12 md:pt-36">
-        <div class="flex items-center justify-between gap-8 rounded-4xl bg-band p-7 max-[379px]:gap-3 max-[379px]:p-5 text-white md:p-14">
-            <h1 class="display whitespace-nowrap"><span class="sr-only">{{ \App\Support\Shop::name() }}. </span>Od nas <br>do tebe.</h1>
-            <x-mark class="w-[clamp(76px,18vw,200px)] max-[379px]:w-[19vw] shrink-0" />
+        <div class="relative isolate flex aspect-4/5 flex-col justify-end overflow-hidden rounded-4xl bg-band p-7 text-white sm:aspect-2/1 md:p-12 lg:aspect-9/4">
+            <picture>
+                <source media="(min-width: 640px)" srcset="{{ asset('naslovna/od-nas-do-tebe.webp') }}">
+                <img src="{{ asset('naslovna/od-nas-do-tebe-mobitel.webp') }}" alt="Predaja paketa iz ruke u ruku na kućnim vratima" fetchpriority="high" class="absolute inset-0 -z-20 size-full object-cover">
+            </picture>
+            <div class="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-linear-to-t from-band via-band/70 to-transparent"></div>
+            <h1 class="display"><span class="sr-only">{{ \App\Support\Shop::name() }}. </span>Od nas <br>do tebe.</h1>
         </div>
         <x-search-box />
     </section>
