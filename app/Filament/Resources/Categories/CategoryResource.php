@@ -8,12 +8,14 @@ use App\Models\Category;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\TextInputColumn;
 use Filament\Tables\Columns\ToggleColumn;
@@ -45,6 +47,8 @@ class CategoryResource extends Resource
                 ->relationship('parent', 'name', fn ($query, $record) => $query->whereNull('parent_id')->when($record, fn ($q) => $q->whereKeyNot($record->id)))
                 ->disabled(fn ($record) => (bool) $record?->children()->exists()),
             TextInput::make('position')->label('Redoslijed')->integer()->minValue(0)->default(0)->required(),
+            FileUpload::make('image')->label('Slika')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->disk('public')->directory('kategorije')->maxSize(4096)
+                ->helperText('Najbolje vodoravna fotografija, barem 1200 x 900 točaka. Bez nje se prikazuje zadana slika trgovine, ako postoji.')->columnSpanFull(),
             Textarea::make('intro')->label('Kratak uvod')->columnSpanFull(),
             TextInput::make('seo_title')->label('Naslov za Google')->maxLength(190),
             TextInput::make('seo_description')->label('Opis za Google')->maxLength(190),
@@ -56,6 +60,7 @@ class CategoryResource extends Resource
     {
         return $table
             ->columns([
+                ImageColumn::make('slika')->label('Slika')->state(fn (Category $record) => $record->imageUrl())->imageWidth(64)->imageHeight(48)->extraImgAttributes(['class' => 'rounded-lg', 'style' => 'object-fit: cover']),
                 TextColumn::make('name')->label('Naziv')->searchable()->sortable(),
                 TextColumn::make('parent.name')->label('Glavna kategorija')->sortable(),
                 TextColumn::make('products_count')->label('Proizvoda')->counts('products')->sortable(),
