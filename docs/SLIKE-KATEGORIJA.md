@@ -1,4 +1,4 @@
-# Slike glavnih kategorija
+# Fotografije trgovine
 
 Prave fotografije sa stranice Pexels. Licenca (https://www.pexels.com/license/) dopušta besplatnu upotrebu u web trgovini i izmjene, a navođenje autora nije obavezno. Fotografije su izrezane na 1200 x 900 i ujednačene u svjetlini i tonu. Preuzete su 29. 12. 2026.
 
@@ -12,3 +12,7 @@ Prave fotografije sa stranice Pexels. Licenca (https://www.pexels.com/license/) 
 | `kucni-ljubimci.webp` | https://www.pexels.com/photo/person-holding-a-brown-dog-and-a-cat-6821106/ |
 
 Ime datoteke je adresa (slug) kategorije. Slika učitana u administraciji (Katalog, Kategorije) ima prednost.
+
+## Glavni banner na početnoj
+
+`public/naslovna/od-nas-do-tebe.webp` (računalo) i `od-nas-do-tebe-mobitel.webp` (mobitel), posvijetljeno i izrezano. Izvor, ista licenca: https://www.pexels.com/photo/a-woman-receiving-her-orders-6169007/
