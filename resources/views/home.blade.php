@@ -10,7 +10,7 @@
                 <source media="(min-width: 640px)" srcset="{{ asset('naslovna/od-nas-do-tebe.webp') }}">
                 <img src="{{ asset('naslovna/od-nas-do-tebe-mobitel.webp') }}" alt="Predaja paketa iz ruke u ruku na kućnim vratima" fetchpriority="high" class="absolute inset-0 -z-20 size-full object-cover">
             </picture>
-            <div class="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-linear-to-t from-band via-band/70 to-transparent"></div>
+            <div class="absolute inset-x-0 bottom-0 -z-10 h-3/5 bg-linear-to-t from-band via-band/60 to-transparent"></div>
             <h1 class="display"><span class="sr-only">{{ \App\Support\Shop::name() }}. </span>Od nas <br>do tebe.</h1>
         </div>
         <x-search-box />
