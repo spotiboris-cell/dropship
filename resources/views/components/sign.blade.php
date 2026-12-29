@@ -8,5 +8,7 @@
     @case('close')<path d="m6 6 12 12M18 6 6 18"/>@break
     @case('arrow')<path d="M5 12h14M13 6l6 6-6 6"/>@break
     @case('down')<path d="m6 9 6 6 6-6"/>@break
+    @case('pause')<path d="M9 6v12M15 6v12"/>@break
+    @case('play')<path d="M8 5.5v13l10-6.5z"/>@break
 @endswitch
 </svg>

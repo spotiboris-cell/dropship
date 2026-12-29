@@ -61,6 +61,18 @@ class ShopTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Probna kategorija');
     }
 
+    public function test_slider_links_only_to_visible_categories(): void
+    {
+        $this->get('/')->assertOk()->assertSee('do tebe.')->assertDontSee('Pogledaj modu')->assertDontSee('Prethodna slika');
+
+        $fashion = Category::create(['name' => 'Moda i modni dodaci', 'slug' => 'moda-i-modni-dodaci']);
+        Category::create(['name' => 'Dom i organizacija', 'slug' => 'dom-i-organizacija']);
+        $this->get('/')->assertSee('Pogledaj modu')->assertSee('Pogledaj za dom')->assertSee('Slika 3')->assertSee($fashion->url(), false);
+
+        $fashion->update(['is_visible' => false]);
+        $this->get('/')->assertDontSee('Pogledaj modu')->assertSee('Pogledaj za dom')->assertDontSee('Slika 3');
+    }
+
     public function test_loading_sign_is_hidden_until_something_loads(): void
     {
         $product = $this->product();

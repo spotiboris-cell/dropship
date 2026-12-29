@@ -5,14 +5,7 @@
     </x-slot>
 
     <section class="wrap flex flex-col gap-8 pt-30 md:gap-12 md:pt-36">
-        <div class="relative isolate flex aspect-4/5 flex-col justify-end overflow-hidden rounded-4xl bg-band p-7 text-white sm:aspect-2/1 md:p-12 lg:aspect-9/4">
-            <picture>
-                <source media="(min-width: 640px)" srcset="{{ asset('naslovna/od-nas-do-tebe.webp') }}">
-                <img src="{{ asset('naslovna/od-nas-do-tebe-mobitel.webp') }}" alt="Predaja paketa iz ruke u ruku na kućnim vratima" fetchpriority="high" class="absolute inset-0 -z-20 size-full object-cover">
-            </picture>
-            <div class="absolute inset-x-0 bottom-0 -z-10 h-3/5 bg-linear-to-t from-band via-band/60 to-transparent"></div>
-            <h1 class="display"><span class="sr-only">{{ \App\Support\Shop::name() }}. </span>Od nas <br>do tebe.</h1>
-        </div>
+        <x-hero :$categories />
         <x-search-box />
     </section>
 

@@ -16,3 +16,10 @@ Ime datoteke je adresa (slug) kategorije. Slika učitana u administraciji (Katal
 ## Glavni banner na početnoj
 
 `public/naslovna/od-nas-do-tebe.webp` (računalo) i `od-nas-do-tebe-mobitel.webp` (mobitel), posvijetljeno i izrezano. Izvor, ista licenca: https://www.pexels.com/photo/a-woman-receiving-her-orders-6169007/
+
+Slider ima još dvije fotografije, svaka u izrezu za računalo i mobitel:
+
+- `moda.webp`: https://www.pexels.com/photo/hanging-of-clothes-on-a-clothing-rack-8580765/
+- `dom.webp`: https://www.pexels.com/photo/interior-of-a-living-room-7836571/
+
+Tekstovi i poveznice slidera su u `resources/views/components/hero.blade.php`.
